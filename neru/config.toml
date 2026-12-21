@@ -1,0 +1,61 @@
+#:schema https://raw.githubusercontent.com/y3owk1n/neru/v1.65.0/schemas/config.schema.json
+# Neru config, set up as a Homerow replacement.
+# Only non-default values live here; everything else uses Neru's built-in defaults.
+# Full defaults: `neru config init --force -c /tmp/x.toml`, reference: `neru docs config`.
+
+[hotkeys]
+# Homerow-style shortcuts. Neru only labels the screen the pointer is on, so each
+# one first moves the pointer to the focused window (3 screens here).
+"Alt+Shift+Space" = ["action move_mouse --window", "hints --action left_click --strategy axtree,segment"]  # click labels; press again for pixel mode (Notion pages)
+"Alt+Shift+J"     = ["action move_mouse --window", "scroll"]                     # scroll mode
+"Alt+Shift+;"     = ["action move_mouse --window", "recursive_grid"]             # point anywhere, no labels needed
+"Alt+Shift+N"     = ["exec $HOME/.config/skhd/bin/pointer 1180 60", "hints --action left_click"]  # notifications + call banners (laptop screen, top right)
+"Primary+Shift+Space" = "__disabled__"  # Neru default; all Neru keys live on Option+Shift
+
+# Free up common app shortcuts that Neru binds by default
+"Primary+Shift+G" = "__disabled__"  # Finder: Go to Folder
+"Primary+Shift+S" = "__disabled__"  # Save As
+"Primary+Shift+C" = "__disabled__"  # recursive grid default
+"Primary+Shift+B" = "__disabled__"  # bisect default
+
+[hints]
+hint_characters = "asdfghjkl"  # home row
+include_nc_hints = true       # label notification banners too (WhatsApp call alerts: Accept / Decline)
+
+[hints.select_with]
+cmd = "action left_click --modifier cmd"  # finish a label with Cmd held: cmd-click (new tab)
+alt = "action right_click"                # finish a label with Option held: right-click (context menu)
+
+# WhatsApp (Mac Catalyst): sidebar tabs, Search and message bubbles are pressable
+# AXStaticText, and the More/Communities toggles are AXHeading, so add both roles.
+[[hints.app_configs]]
+bundle_id = "net.whatsapp.WhatsApp"
+additional_clickable_roles = ["ax:AXStaticText", "ax:AXHeading"]
+
+# Finder: files in icon and gallery view are AXImage items, which Neru skips by default
+[[hints.app_configs]]
+bundle_id = "com.apple.finder"
+additional_clickable_roles = ["ax:AXImage"]
+
+# Scroll mode: smooth, Homerow-like (~2.5 px/ms while j/k held)
+[scroll]
+scroll_step = 25       # px per repeat; 25 px every 10 ms = 2.5 px/ms (Homerow scroll-px-per-ms)
+scroll_step_half = 500 # d / u
+
+[scroll.hotkeys]
+"Shift+J" = "action scroll_down --steps 65"  # faster: ~6.5 px/ms held
+"Shift+K" = "action scroll_up --steps 65"
+"Tab" = "hints --action move_mouse --on-exit scroll"  # pick which pane to scroll (e.g. WhatsApp chat list)
+
+# Animate each scroll as many small pixel events instead of one jump
+[smooth_scroll]
+enabled = true
+steps = 10
+max_duration = 200        # ms cap, so d/u/gg/G glide instead of snapping
+duration_per_pixel = 0.4  # 25 px step -> 10 ms, matches interval_ms (one glide, no pulsing)
+
+# Neru's own repeat timer while a scroll key is held (replaces the 375 ms macOS key-repeat pause)
+[held_repeat]
+enabled = true
+initial_delay_ms = 10
+interval_ms = 10

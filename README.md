@@ -1,0 +1,111 @@
+# mouseless-mac
+
+My macOS setup for never touching the trackpad. yabai tiles the windows, skhd does the hotkeys, Neru puts little letter labels on anything clickable, and JankyBorders draws a white border so I can see where focus is.
+
+The side effect I didn't plan for: the same setup makes AI agents (Claude Code in my case) way cheaper at driving my Mac. Instead of screenshotting the screen and guessing where to click, the agent asks yabai and Neru for text. More on that below, with numbers.
+
+Works across multiple displays. I run a laptop, a monitor above it and an iPad on Sidecar, and every key knows which screen is actually where.
+
+## Install
+
+```bash
+git clone https://github.com/os-maniac/mouseless-mac.git
+cd mouseless-mac
+./install.sh
+```
+
+It brew-installs yabai, skhd, borders, jq and Neru, symlinks the configs into `~/.config` (your old ones get renamed to `.bak`), builds two tiny Swift helpers and starts everything.
+
+Then the part macOS won't let a script do: turn on yabai, skhd and Neru under System Settings > Privacy & Security > Accessibility, and skhd under Screen & System Audio Recording if you want the screenshot keys.
+
+SIP stays on. yabai's scripting addition isn't needed.
+
+## The keys
+
+Everything uses `h j k l` for directions (arrows work too). The modifier tells you what kind of thing you're doing:
+
+| Modifier | What it does |
+|---|---|
+| `⌥` | focus windows, arrange tiles |
+| `⌃⌥` | Rectangle-style placement (halves, thirds, corners) |
+| `⌃⌥⌘` | throw windows between screens and desktops |
+| `⌥⇧` | inside apps, via Neru: `Space` click, `J` scroll, `;` point anywhere, `N` notifications |
+
+A few I use all day:
+
+- `⌥h/j/k/l` focus the window in that direction. If there's nothing there it hops to the next screen.
+- `⌃⌥h/l` swap with the neighbour (tiled) or snap to a half (floating).
+- `⌃⌥⌘k` send the window to the screen above, focus follows.
+- `⌥⇧Space` labels on every button, link, file and chat row. Type the letters to click. Finish a label with `⌘` held for cmd-click, `⌥` for right-click. Press `⌥⇧Space` again for pixel mode, which finds stuff apps hide (Notion's checkboxes, for example).
+- `⌥⇧J` scroll mode. Hold `j`/`k` for a smooth scroll, `Tab` to pick which pane.
+- `⌥S` screenshot of the focused window straight to the clipboard.
+
+Full list in [CHEATSHEET.md](CHEATSHEET.md).
+
+## Why it's good for AI agents
+
+Screenshot-based computer use is expensive. Every look at the screen is an image, and the agent usually needs one to find the target and another to check it worked. With this setup the agent reads state as text and acts with one command:
+
+```bash
+yabai -m query --windows --window | jq -c '{id,app,display}'   # ~34 tokens
+neru query hints --json --role button --text Send             # ~85 tokens
+yabai -m window --focus east                                   # prints nothing
+```
+
+I measured it on my own machine (3 displays, 10 windows open). Screenshot side is one image before and one after each action:
+
+| Task | Screenshots (standard) | Screenshots (high-res models) | Text | Roughly |
+|---|---|---|---|---|
+| focus the window to the right | 3,120 | ~9,500 | ~70 | 45x / 135x fewer |
+| which screen is Brave on | 4,674 | 14,006 | ~40 | 115x / 350x |
+| move a window to the monitor | 6,234 | 18,790 | ~400 | 16x / 47x |
+| click Send in WhatsApp | 3,128 | 9,048 | ~230 | 14x / 39x |
+| a 10-step workflow | ~31,200 | ~90,000 | ~1,340 | 23x / 70x |
+
+Text queries came back in 12-108 ms. Just capturing one screen took 240-450 ms.
+
+Image tokens use Anthropic's current `ceil(w/28) × ceil(h/28)` rule (about 1,550 per screen on older models, up to ~4,800 on the newer high-res ones). Text tokens are characters / 3.5, so treat these as estimates, not a bill. Also:
+
+- An unfiltered `neru query hints --json` on a busy app (WhatsApp, ~8,800 tokens) can cost more than a screenshot. Filter with `--role`/`--text` or jq.
+- Screenshots are still the right call when the question is how something *looks*, or when an app exposes junk accessibility info. A cropped one is cheap (400x300 ≈ 165 tokens).
+
+### Where it sits next to browser agents
+
+Browser harnesses (Playwright, Claude in Chrome, the built-in browser panes) already do this trick for web pages: they read the DOM instead of pixels. Desktop apps had nothing like that, so agents fell back to screenshots. This fills the gap for the rest of the Mac. Rough rule I use:
+
+- web page → browser tool, read the DOM
+- desktop window, layout, screens → yabai queries + skhd keys
+- buttons inside a native app → `neru query hints`
+- "does this look right?" → one screenshot, cropped if possible
+
+There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/mac-keyboard-control/SKILL.md). Drop the folder into `~/.claude/skills/`.
+
+## What's in here
+
+```
+yabai/yabairc        tiling, float rules, keeps focus sane when windows close
+skhd/skhdrc          every hotkey
+skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, shot.sh ...
+skhd/bin-src/        two small Swift helpers (pointer, spacedrag), built by install.sh
+neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
+borders/bordersrc    the focus border
+agent-skill/         Claude Code skill for driving all of this cheaply
+```
+
+## Stuff that bit me
+
+- yabai's own `--focus east` only sees tiled windows. `focus.sh` does it by geometry so floating windows and picture-in-picture don't break it.
+- yabai's `--display west` guessed wrong for my layout. `display_toward.sh` picks the screen by where it physically sits.
+- Neru only labels the screen the pointer is on, so every Neru hotkey moves the pointer to the focused window first.
+- WhatsApp (Catalyst) reports its tabs and chat rows as plain text, and Finder's icon view files are images. Both need `additional_clickable_roles`, see the config.
+- Notion pages are one giant text area as far as accessibility goes, so normal hints stop at the edge. That's what the second `⌥⇧Space` press is for.
+- Finder list view gets a label on every cell, which is a lot. I use icon or column view, or just type the start of a file name.
+- Without SIP off, yabai can't move windows between desktops. `sendspace.sh` fakes it by dragging, which works but takes 2-6 s. Good enough for me.
+- After `brew upgrade` you sometimes have to re-tick Accessibility for Neru.
+- `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
+
+## Credits
+
+[yabai](https://github.com/koekeishiya/yabai) and [skhd](https://github.com/koekeishiya/skhd) by koekeishiya, [Neru](https://github.com/y3owk1n/neru) by y3owk1n, [JankyBorders](https://github.com/FelixKratz/JankyBorders) by FelixKratz. I just glued them together.
+
+MIT.
