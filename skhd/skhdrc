@@ -19,15 +19,15 @@ alt - 3   : yabai -m display --focus 3
 
 # Move the divider. Tries the far edge, then the near edge, so the divider
 # moves the same way whichever side of it you are on.
-shift + ctrl + alt - h : yabai -m window --resize right:-60:0  2>/dev/null || yabai -m window --resize left:-60:0  2>/dev/null
-shift + ctrl + alt - l : yabai -m window --resize right:60:0   2>/dev/null || yabai -m window --resize left:60:0   2>/dev/null
-shift + ctrl + alt - k : yabai -m window --resize bottom:0:-60 2>/dev/null || yabai -m window --resize top:0:-60  2>/dev/null
-shift + ctrl + alt - j : yabai -m window --resize bottom:0:60  2>/dev/null || yabai -m window --resize top:0:60   2>/dev/null
+shift + ctrl + alt - h : ~/.config/skhd/unfs.sh; yabai -m window --resize right:-60:0  2>/dev/null || yabai -m window --resize left:-60:0  2>/dev/null
+shift + ctrl + alt - l : ~/.config/skhd/unfs.sh; yabai -m window --resize right:60:0   2>/dev/null || yabai -m window --resize left:60:0   2>/dev/null
+shift + ctrl + alt - k : ~/.config/skhd/unfs.sh; yabai -m window --resize bottom:0:-60 2>/dev/null || yabai -m window --resize top:0:-60  2>/dev/null
+shift + ctrl + alt - j : ~/.config/skhd/unfs.sh; yabai -m window --resize bottom:0:60  2>/dev/null || yabai -m window --resize top:0:60   2>/dev/null
 
-alt - f : yabai -m window --toggle zoom-fullscreen   # fill the screen / go back
-alt - b : yabai -m space --balance                   # make all splits equal
-alt - r : yabai -m space --rotate 90                 # side by side <-> stacked
-alt - t : yabai -m space --layout "$([ "$(yabai -m query --spaces --space | jq -r .type)" = bsp ] && echo float || echo bsp)"   # this screen: tiled <-> free
+alt - f : [ "$(yabai -m query --windows --window | jq -r '."is-native-fullscreen"')" = true ] && ~/.config/skhd/unfs.sh || yabai -m window --toggle zoom-fullscreen   # fill the screen / go back (also leaves green-button fullscreen)
+alt - b : ~/.config/skhd/unfs.sh; yabai -m space --balance                   # make all splits equal
+alt - r : ~/.config/skhd/unfs.sh; yabai -m space --rotate 90                 # side by side <-> stacked
+alt - t : ~/.config/skhd/unfs.sh; yabai -m space --layout "$([ "$(yabai -m query --spaces --space | jq -r .type)" = bsp ] && echo float || echo bsp)"   # this screen: tiled <-> free
 
 # ---- Rectangle keys ----
 # Halves: h j k l (arrows also work)

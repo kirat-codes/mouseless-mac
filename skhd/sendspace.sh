@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# one window command at a time: fast key presses queue up instead of racing
+[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Send the focused window to another desktop (Space) on the same display.
 # yabai cannot do this without its scripting addition (SIP stays on), so we do
 # what a person would, with bin/spacedrag doing the mouse and keys:
@@ -16,7 +18,7 @@
 #   --dry   only print the plan (target desktop, method, grab point)
 # Needs: "Switch to Desktop 1-9" shortcuts on (ctrl+1..9) and Accessibility for
 # whatever runs it (skhd).
-# Native full-screen windows cannot be moved. The cursor is put back after.
+# Native full-screen windows leave fullscreen first. The cursor is put back after.
 export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
 set -o pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -28,8 +30,9 @@ for a in "$@"; do
   [ "$a" = "--dry" ] && dry=true
 done
 
+# a native fullscreen window first comes back to a normal desktop
+$dry || "$here/unfs.sh"
 win=$(yabai -m query --windows --window 2>/dev/null) || exit 0
-[ "$(jq -r '."is-native-fullscreen"' <<<"$win")" = "true" ] && exit 0
 read -r id pid space display app < <(jq -r '"\(.id) \(.pid) \(.space) \(.display) \(.app)"' <<<"$win")
 title=$(jq -r '.title' <<<"$win")
 

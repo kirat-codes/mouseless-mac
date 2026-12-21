@@ -85,7 +85,7 @@ There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/
 ```
 yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
-skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, shot.sh ...
+skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, unfs.sh, shot.sh ...
 skhd/bin-src/        two small Swift helpers (pointer, spacedrag), built by install.sh
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
@@ -102,6 +102,9 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - Finder list view gets a label on every cell, which is a lot. I use icon or column view, or just type the start of a file name.
 - Without SIP off, yabai can't move windows between desktops. `sendspace.sh` fakes it by dragging, which works but takes 2-6 s. Good enough for me.
 - After `brew upgrade` you sometimes have to re-tick Accessibility for Neru.
+- yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `unfs.sh` takes it out of fullscreen and puts it back in the layout, and every tiling/screen/desktop key runs it first. Costs ~2 s of macOS animation, nothing I can do about that.
+- Mashing keys fast used to start a few scripts at once and they'd fight over the same window. Now they all take one lock (`lockf`) and just queue up in order.
+- Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
 - `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
 
 ## Credits

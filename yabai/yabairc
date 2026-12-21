@@ -29,6 +29,8 @@ yabai -m config mouse_drop_action swap
 # ---- Windows that float instead of tiling ----
 yabai -m rule --add app="^(System Settings|System Information|Calculator|Archive Utility|Activity Monitor|Neru)$" manage=off
 yabai -m rule --add app="^(1Password|Raycast|Alfred|Keychain Access|Font Book|Disk Utility|Screenshot|Photo Booth|QuickTime Player|Installer|Software Update)$" manage=off
+# test-automation browsers (Playwright etc.) size themselves; tiling them just fights the test
+yabai -m rule --add app="^(Google Chrome for Testing|Chromium)$" manage=off
 yabai -m rule --add app="^Finder$" title="^(Copy|Move|Connect|Info|.* Info|Preferences|Settings|Delete|Trash)" manage=off
 yabai -m rule --add title="^(Open|Save|Save As|Export|Print|Choose.*)$" manage=off
 yabai -m rule --add title="^(Settings|Preferences)" manage=off

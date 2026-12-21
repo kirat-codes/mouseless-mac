@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# one window command at a time: fast key presses queue up instead of racing
+[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Move the focused window to another display.
 # Usage: move.sh <where> [--stay] [--dry]
 #   where:  west|east|north|south  the screen on that side (by real position)
@@ -6,7 +8,7 @@
 #           1|2|3                  a screen by number
 #   --stay  keep focus on the screen you are on (default: focus follows the window)
 # Tiled windows join the tiles there; floating windows land centred, same size.
-# Native fullscreen windows cannot change display.
+# Native fullscreen windows leave fullscreen first (unfs.sh).
 export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
 set -o pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -17,10 +19,11 @@ for a in "$@"; do
   [ "$a" = "--dry" ] && dry=true
 done
 
+# a native fullscreen window first comes back to a normal desktop
+$dry || "$here/unfs.sh"
 win=$(yabai -m query --windows --window 2>/dev/null) || exit 0
 id=$(jq -r '.id' <<<"$win")
 from=$(jq -r '.display' <<<"$win")
-[ "$(jq -r '."is-native-fullscreen"' <<<"$win")" = "true" ] && exit 0
 
 count=$(yabai -m query --displays | jq length)
 case "$to" in

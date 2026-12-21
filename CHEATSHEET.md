@@ -22,17 +22,19 @@
 ## Arrange tiles
 | Keys | Does |
 |---|---|
-| `⌃⌥H J K L` | Swap with the neighbour (on a tiled screen) |
+| `⌃⌥H J K L` | Swap with the neighbour (on a tiled screen); alone on the desktop, take that half |
 | `⌃⌥⇧H J K L` | Move the divider |
-| `⌥F` | Fill the screen / go back |
+| `⌥F` | Fill the screen / go back; on a green-button fullscreen window, just leave fullscreen |
 | `⌥B` | Make all splits equal |
 | `⌥R` | Rotate: side by side <-> stacked |
 | `⌥T` | This screen: tiled <-> free |
 
+Any tiling, screen or desktop key on a green-button fullscreen window takes it out of fullscreen first (~2 s animation, a macOS limitation).
+
 ## Rectangle keys
 | Keys | Tiled screen | Free screen |
 |---|---|---|
-| `⌃⌥H` `J` `K` `L` (or arrows) | Swap into that side (nothing at the edge) | Left / bottom / top / right half |
+| `⌃⌥H` `J` `K` `L` (or arrows) | Swap into that side (nothing at the edge); alone on the desktop, that half (`⌃⌥⌫` puts it back in the tiles) | Left / bottom / top / right half |
 | `⌃⌥↩` | Fill the screen | Maximise |
 | `⌃⌥⌫` | Restore: un-fill, or put a lifted window back | |
 | `⌃⌥U` `I` / `N` `M` | Lift the window into a corner: top-left, top-right / bottom-left, bottom-right | Corner |
@@ -51,7 +53,7 @@
 "That side" means where the screens really sit. On my desk (monitor above, iPad on the left): from the laptop, `K` = monitor and `H` = iPad; from the monitor, `L` = laptop and `J` = iPad; from the iPad, `K` = monitor and `L` = laptop.
 
 Tiled windows join the tiles over there; floating windows land centred at the same size.
-Native fullscreen windows (green button) cannot change screen: use `⌥F` instead.
+Green-button fullscreen windows get taken out of fullscreen first, then moved (~2 s, the macOS animation can't be skipped).
 Dragging with the mouse also works: drop on empty space to move, or on a window to swap.
 
 ## Desktops (Mission Control)
@@ -65,7 +67,7 @@ Dragging with the mouse also works: drop on empty space to move, or on a window 
 | `⌃⌥⌘=` | New desktop on this screen (~2 s) |
 | `⌃⌥⌘-` | Remove this desktop (~3 s; refuses the last one on a screen) |
 
-Sending takes ~3 s for terminal-type apps and ~4–6 s for Brave, Claude and Finder, because it goes through Mission Control (you'll see it flash). The cursor is put back where it was. Fullscreen windows can't be sent.
+Sending takes ~3 s for terminal-type apps and ~4–6 s for Brave, Claude and Finder, because it goes through Mission Control (you'll see it flash). The cursor is put back where it was. Green-button fullscreen windows leave fullscreen first (~2 s extra).
 Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 
 ## Screenshots (follow focus)
@@ -95,7 +97,7 @@ After `brew upgrade`, macOS may ask you to allow Neru under Accessibility again.
 ## Files
 - `~/.config/yabai/yabairc`: layout, float rules, focus signals
 - `~/.config/skhd/skhdrc`: every key above
-- `~/.config/skhd/*.sh`: the logic behind the keys (`focus`, `place`, `move`, `display_toward`, `shot`, `sendspace`, `newdesktop`, `removedesktop`)
+- `~/.config/skhd/*.sh`: the logic behind the keys (`focus`, `place`, `move`, `display_toward`, `shot`, `sendspace`, `unfs`, `newdesktop`, `removedesktop`)
 - `~/.config/skhd/bin/spacedrag` (source in `src/`): the mouse/Mission Control helper for desktop moves
 - `~/.config/neru/config.toml`: in-app labels and scroll
 - `~/.config/borders/bordersrc`: the focus border

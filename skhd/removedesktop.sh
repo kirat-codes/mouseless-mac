@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# one window command at a time: fast key presses queue up instead of racing
+[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Remove the focused desktop (Space). Its windows move to another desktop on
 # the same display, as when you click the x in Mission Control. Refuses to
 # remove the last normal desktop of a display, and full-screen app spaces.

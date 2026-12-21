@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# one window command at a time: fast key presses queue up instead of racing
+[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Add a new desktop (Space) to the display that has focus, then come back.
 # yabai cannot create spaces without its scripting addition (SIP stays on), so
 # this opens Mission Control and presses that display's "add desktop" button
