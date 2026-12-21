@@ -9,7 +9,7 @@ Works across multiple displays. I run a laptop, a monitor above it and an iPad o
 ## Install
 
 ```bash
-git clone https://github.com/os-maniac/mouseless-mac.git
+git clone https://github.com/kirat-codes/mouseless-mac.git
 cd mouseless-mac
 ./install.sh
 ```
