@@ -86,7 +86,7 @@ There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/
 yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
 skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, unfs.sh, shot.sh ...
-skhd/bin-src/        two small Swift helpers (pointer, spacedrag), built by install.sh
+skhd/bin-src/        small Swift helpers (pointer, spacedrag, unfullscreen), built by install.sh
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
 agent-skill/         Claude Code skill for driving all of this cheaply
@@ -106,6 +106,8 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - Mashing keys fast used to start a few scripts at once and they'd fight over the same window. Now they all take one lock (`lockf`) and just queue up in order.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
 - `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
+
+- don't use yabai's `--toggle native-fullscreen`. it froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `unfullscreen.swift` flips AXFullScreen itself in its own process with a 3 s timeout, and the scripts restart yabai if it stops answering.
 
 ## Credits
 
