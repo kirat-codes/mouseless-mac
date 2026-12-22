@@ -85,7 +85,8 @@ Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 | `⌥⇧J` | Scroll mode: hold `j` `k` to glide down/up (smooth, Homerow speed), `⇧J` `⇧K` faster, `d` `u` half page, `gg` `G` top/bottom, `h` `l` sideways, `Esc` to leave (also stops a scroll that keeps going) |
 | `Tab` / `⇧Tab` in scroll mode | Next / previous pane. Each pane that scrolls shows a small number, the active one gets an orange outline |
 | `1`-`9` in scroll mode | Jump straight to that pane |
-| `f` in scroll mode | Pick a spot by label, if a pane has no number |
+| `f` in scroll mode | Click something by label, like Vimium. Leaves scroll mode |
+| `⇧F` in scroll mode | Only point at a spot by label and scroll there, if a pane has no number |
 | `⌥⇧;` | Grid: point anywhere, even where no labels appear |
 | `⌥⇧N` | Labels on notification banners, like a WhatsApp call's Accept / Decline (they show on the laptop screen) |
 | `Esc` | Leave any Neru mode |
