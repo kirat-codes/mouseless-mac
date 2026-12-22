@@ -11,7 +11,7 @@ if [ "$1" = screen ]; then
   exit 0
 fi
 
-was_full=$(yabai -m query --windows --window 2>/dev/null | jq -r '."is-native-fullscreen"')
+was_full=$(focused_window | jq -r '."is-native-fullscreen"')
 "$here/unfs.sh"
 # move the divider: the window's right/bottom edge, else its left/top edge
 resize() { yabai -m window --resize "$1" 2>/dev/null || yabai -m window --resize "$2" 2>/dev/null; }

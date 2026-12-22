@@ -5,7 +5,7 @@
 . "$(dirname "$0")/lib.sh"
 window_lock "$@"
 
-win=$(yabai -m query --windows --window 2>/dev/null) || exit 0
+win=$(focused_window) || exit 0
 [ "$(jq -r '."is-native-fullscreen"' <<<"$win")" = "true" ] || exit 0
 [ "$1" = "--dry" ] && { echo "leave native fullscreen"; exit 0; }
 

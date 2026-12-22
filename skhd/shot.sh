@@ -12,7 +12,7 @@ what="${1:-window}"
 dest="${2:-clip}"
 
 if [ "$what" = "window" ]; then
-  id=$(yabai -m query --windows --window 2>/dev/null | jq -r '.id')
+  id=$(focused_window | jq -r '.id')
   [ -n "$id" ] && [ "$id" != "null" ] || what=display
 fi
 

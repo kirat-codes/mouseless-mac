@@ -126,6 +126,7 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - yabai can lose an app that just restarted (or updated itself). The window is right there, but yabai has no handle on it, so `⌥HJKL` skips it like it doesn't exist. Only restarting yabai fixes that, so `heal.sh` spots it and does the restart for you, on app launch, on wake and when you press a focus key. Same script rescues a frozen yabai.
 - The frozen check has to run before the lock. I had it after, so when yabai hung every key just waited 15 s and gave up.
 - Unplug a screen and yabai renumbers the rest. `⌥3` now goes to the last screen you have instead of doing nothing.
+- Right after a desktop or fullscreen switch yabai says nothing is focused for a moment. My scripts took that as "nothing to do" and quit, so keys felt random. `lib.sh` now waits a bit, then uses the top window on that desktop.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
 - `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
 - Don't use yabai's `--toggle native-fullscreen`. It froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `unfullscreen.swift` flips AXFullScreen itself in its own process with a 3 s timeout, and the scripts restart yabai if it stops answering.

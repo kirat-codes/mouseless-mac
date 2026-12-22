@@ -48,7 +48,7 @@ esac
 "$here/unfs.sh" $dry
 
 # Read the focused window once. No focused window: nothing to do.
-win=$(yabai -m query --windows --window 2>/dev/null) || exit 0
+win=$(focused_window) || exit 0
 layout=${TEST_LAYOUT:-$(yabai -m query --spaces --space | jq -r '.type')}
 floating=$(jq -r '."is-floating"' <<<"$win")
 zoomed=$(jq -r '."has-fullscreen-zoom" or ."has-parent-zoom"' <<<"$win")

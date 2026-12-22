@@ -30,7 +30,7 @@ done
 
 # a native fullscreen window first comes back to a normal desktop
 $dry || "$here/unfs.sh"
-win=$(yabai -m query --windows --window 2>/dev/null) || exit 0
+win=$(focused_window) || exit 0
 read -r id pid space display app < <(jq -r '"\(.id) \(.pid) \(.space) \(.display) \(.app)"' <<<"$win")
 title=$(jq -r '.title' <<<"$win")
 
