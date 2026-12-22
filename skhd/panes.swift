@@ -81,7 +81,7 @@ func panes(_ window: AXUIElement) -> [Pane] {
   return out.sorted { abs($0.r.minX - $1.r.minX) > 20 ? $0.r.minX < $1.r.minX : $0.r.minY < $1.r.minY }
 }
 
-/// Numbers on every pane and an outline on the active one, gone after a second.
+/// A small number on every pane and a thin outline on the active one. No fades, gone after a moment.
 func show(_ all: [Pane], _ on: Int) {
   let app = NSApplication.shared; app.setActivationPolicy(.accessory)
   let top = NSScreen.screens[0].frame.maxY
@@ -90,17 +90,18 @@ func show(_ all: [Pane], _ on: Int) {
     let w = NSPanel(contentRect: NSRect(x: p.r.minX, y: top - p.r.maxY, width: p.r.width, height: p.r.height),
                     styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     w.isOpaque = false; w.backgroundColor = .clear; w.ignoresMouseEvents = true; w.level = .screenSaver
+    w.animationBehavior = .none; w.hasShadow = false      // panels zoom and fade in by default
     w.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
     let v = NSView(), color = i == on ? NSColor.systemOrange : NSColor.systemGray
     v.wantsLayer = true; w.contentView = v
-    v.layer?.borderWidth = i == on ? 3 : 1; v.layer?.borderColor = color.cgColor; v.layer?.cornerRadius = 8
+    v.layer?.borderWidth = i == on ? 2 : 0; v.layer?.borderColor = color.cgColor; v.layer?.cornerRadius = 8
     let t = NSTextField(labelWithString: " \(i + 1) ")
-    t.font = .monospacedSystemFont(ofSize: 18, weight: .bold); t.textColor = .white
+    t.font = .monospacedSystemFont(ofSize: 12, weight: .semibold); t.textColor = .white
     t.drawsBackground = true; t.backgroundColor = color; t.sizeToFit()
-    t.setFrameOrigin(NSPoint(x: 10, y: p.r.height - t.frame.height - 10)); v.addSubview(t)
+    t.setFrameOrigin(NSPoint(x: 8, y: p.r.height - t.frame.height - 8)); v.addSubview(t)
     w.orderFrontRegardless(); keep.append(w)
   }
-  DispatchQueue.main.asyncAfter(deadline: .now() + 1) { exit(0) }
+  DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { exit(0) }
   app.run()
 }
 
@@ -119,7 +120,11 @@ let app = AXUIElementCreateApplication(pid); AXUIElementSetMessagingTimeout(app,
 guard let window = ax(app, kAXFocusedWindowAttribute) else { exit(0) }
 let all = panes(window as! AXUIElement)
 if arg == "list" { for (i, p) in all.enumerated() { print(i + 1, p.r, "point", p.at, p.why) }; exit(0) }
-if all.isEmpty { exit(0) }       // the pointer is already in the middle of the window
+func point(_ p: CGPoint) { CGWarpMouseCursorPosition(p); CGAssociateMouseAndMouseCursorPosition(1) }
+if all.isEmpty {                 // nothing found: the middle of the window is the best guess
+  if arg == "start" { let r = read(window as! AXUIElement).r; point(CGPoint(x: r.midX, y: r.midY)) }
+  exit(0)
+}
 
 let mouse = CGEvent(source: nil)?.location ?? .zero
 let here = all.indices.filter { all[$0].r.contains(mouse) }.min { all[$0].r.width * all[$0].r.height < all[$1].r.width * all[$1].r.height }
@@ -130,7 +135,8 @@ case "prev": to = here.map { ($0 + all.count - 1) % all.count } ?? 0
 case "start": to = all.indices.max { all[$0].r.width * all[$0].r.height < all[$1].r.width * all[$1].r.height }!
 default: guard let n = Int(arg), all.indices.contains(n - 1) else { exit(0) }; to = n - 1
 }
-CGWarpMouseCursorPosition(all[to].at); CGAssociateMouseAndMouseCursorPosition(1)
+point(all[to].at)
+if all.count == 1 { exit(0) }    // nothing to switch between, nothing to show
 let p = Process(); p.executableURL = Bundle.main.executableURL
 p.arguments = ["show", String(to)] + all.flatMap { [$0.r.minX, $0.r.minY, $0.r.width, $0.r.height].map { String(Int($0)) } }
 p.standardInput = FileHandle.nullDevice; p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice

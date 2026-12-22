@@ -80,7 +80,8 @@ extension Dictionary where Key == String, Value == Any {
   var rect: CGRect { let f = self["frame"] as? [String: Double] ?? [:]
     return CGRect(x: f["x"] ?? 0, y: f["y"] ?? 0, width: f["w"] ?? 0, height: f["h"] ?? 0) }
   var full: Bool { b("is-native-fullscreen") }
-  var normal: Bool { b("is-visible") && s("subrole") == "AXStandardWindow" && s("layer") == "normal" }
+  /// A real window. Floating and always on top is picture-in-picture; tiled and on top is an app like Claude raising itself.
+  var normal: Bool { b("is-visible") && s("subrole") == "AXStandardWindow" && (s("layer") == "normal" || !b("is-floating")) }
   var tiled: Bool { normal && !b("is-floating") }
 }
 func win(_ id: String) -> J { list("--windows", "--window", id).first ?? [:] }
@@ -226,7 +227,9 @@ let grids = ["left": "1:2:0:0:1:1", "right": "1:2:1:0:1:1", "up": "2:1:0:0:1:1",
 func focusKey(_ dir: String) {
   if Int(dir) != nil { y("display", "--focus", String(display(dir) ?? 1)); return }
   let all = list("--windows"); defer { heal(all) }
-  guard let cur = all.first(where: { $0.b("has-focus") }) else { _ = current(); return }
+  // Nothing focused, say after closing the last window here: start from the top window, or the empty screen itself
+  let cur = all.first { $0.b("has-focus") } ?? list("--windows", "--space").first(where: \.normal)
+    ?? list("--displays", "--display").first.map { ["frame": $0["frame"] ?? [:], "display": $0.i("index")] } ?? [:]
   // yabai lists windows front to back: skip any that is fully covered by one before it
   let seen = all.filter(\.normal)
   let open = seen.enumerated().filter { n, w in

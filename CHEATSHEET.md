@@ -15,9 +15,9 @@
 ## Focus
 | Keys | Does |
 |---|---|
-| `⌥H` `⌥J` `⌥K` `⌥L` | Focus the window left / down / up / right (tiled or floating); at the edge, the screen on that side |
+| `⌥H` `⌥J` `⌥K` `⌥L` | Focus the window left / down / up / right (tiled or floating); at the edge, the screen on that side. Also works right after you close the last window on a screen |
 | `⌥Tab` | Back to the last window |
-| `⌥1` `⌥2` `⌥3` | Focus screen 1 / 2 / 3 |
+| `⌥1` `⌥2` `⌥3` | Focus screen 1 / 2 / 3 (needs a window open there) |
 
 ## Arrange tiles
 | Keys | Does |
@@ -83,7 +83,7 @@ Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 | Label + hold `⌥` | Right-click it (context menu) |
 | Label on a file, then `⌘O` | Open it (Finder). In list view, just type the file's first letters instead |
 | `⌥⇧J` | Scroll mode: hold `j` `k` to glide down/up (smooth, Homerow speed), `⇧J` `⇧K` faster, `d` `u` half page, `gg` `G` top/bottom, `h` `l` sideways, `Esc` to leave (also stops a scroll that keeps going) |
-| `Tab` / `⇧Tab` in scroll mode | Next / previous pane. Each pane that scrolls shows a number, the active one is orange |
+| `Tab` / `⇧Tab` in scroll mode | Next / previous pane. Each pane that scrolls shows a small number, the active one gets an orange outline |
 | `1`-`9` in scroll mode | Jump straight to that pane |
 | `f` in scroll mode | Pick a spot by label, if a pane has no number |
 | `⌥⇧;` | Grid: point anywhere, even where no labels appear |

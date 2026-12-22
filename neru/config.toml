@@ -7,7 +7,7 @@
 # Homerow-style shortcuts. Neru only labels the screen the pointer is on, so each
 # one first moves the pointer to the focused window (3 screens here).
 "Alt+Shift+Space" = ["action move_mouse --window", "hints --action left_click --strategy axtree,segment"]  # click labels; press again for pixel mode (Notion pages)
-"Alt+Shift+J"     = ["action move_mouse --window", "exec $HOME/.config/skhd/panes start", "scroll"]  # scroll mode, starts in the biggest pane
+"Alt+Shift+J"     = ["exec $HOME/.config/skhd/panes start", "scroll"]  # scroll mode, starts in the biggest pane
 "Alt+Shift+;"     = ["action move_mouse --window", "recursive_grid"]             # point anywhere, no labels needed
 "Alt+Shift+N"     = ["exec $HOME/.config/skhd/wm pointer 1180 60", "hints --action left_click"]  # notifications + call banners (laptop screen, top right)
 "Primary+Shift+Space" = "__disabled__"  # Neru default; all Neru keys live on Option+Shift

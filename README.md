@@ -126,6 +126,8 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `wm` takes it out of fullscreen and puts it back in the layout before it arranges, moves or sends it. Costs ~2 s of macOS animation, nothing I can do about that.
 - Mashing keys fast used to start a few commands at once and they'd fight over the same window. Now they take a lock and queue up in order.
 - yabai can lose an app that just restarted (or updated itself). The window is right there, but yabai has no handle on it, so `⌥HJKL` skips it like it doesn't exist. Only restarting yabai fixes that, so `wm heal` spots it and does the restart for you, on app launch, on wake and after a focus key. A frozen yabai gets restarted too.
+- Close the last window on a screen and nothing has focus, so "focus left" had no left to start from. It starts from the screen itself now.
+- Some apps (Claude does it) put their own window on the always-on-top layer for a while. I was skipping that layer because of picture-in-picture, so the app just vanished from `⌥HJKL`.
 - Unplug a screen and yabai renumbers the rest. `⌥3` now goes to the last screen you have instead of doing nothing.
 - Right after a desktop or fullscreen switch yabai says nothing is focused for a moment. I took that as "nothing to do" and quit, so keys felt random. Now it waits a bit, then uses the top window on that desktop.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
