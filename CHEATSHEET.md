@@ -80,7 +80,7 @@ Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 | `⌥⇧Space` | Labels on every button, link, file and chat row in the focused window; type a label to click (Neru). WhatsApp takes ~0.6–1 s |
 | `⌥⇧Space` again | Pixel mode: labels on things apps hide, like Notion's checkboxes and toggles |
 | Label + hold `⌘` | Cmd-click it (e.g. open a link in a new tab) |
-| Label + hold `⌥` | Right-click it (context menu) |
+| Label + hold `⌃` | Right-click it (context menu). Hold it for the last letter |
 | Label on a file, then `⌘O` | Open it (Finder). In list view, just type the file's first letters instead |
 | `⌥⇧J` | Scroll mode: hold `j` `k` to glide down/up (smooth, Homerow speed), `⇧J` `⇧K` faster, `d` `u` half page, `gg` `G` top/bottom, `h` `l` sideways, `Esc` to leave (also stops a scroll that keeps going) |
 | `Tab` / `⇧Tab` in scroll mode | Next / previous pane. Each pane that scrolls shows a small number, the active one gets an orange outline |
@@ -88,7 +88,7 @@ Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 | `f` in scroll mode | Click something by label, like Vimium. Leaves scroll mode |
 | `⇧F` in scroll mode | Only point at a spot by label and scroll there, if a pane has no number |
 | `⌥⇧;` | Grid: point anywhere, even where no labels appear |
-| `⌥⇧N` | Labels on notification banners, like a WhatsApp call's Accept / Decline (they show on the laptop screen) |
+| `⌥⇧N` | Labels on notification banners only, like a WhatsApp call's Accept / Decline. No banner showing? It opens Notification Center |
 | `Esc` | Leave any Neru mode |
 
 Neru config: `~/.config/neru/config.toml` (apply changes with `neru config reload`).

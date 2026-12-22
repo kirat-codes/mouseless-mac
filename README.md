@@ -32,7 +32,7 @@ yabai --restart-service; skhd --restart-service; neru services restart
 
 The configs are symlinks, so keep the cloned folder where it is and edit the files there. To update, `git pull` and run `./install.sh` again.
 
-Edited `skhd/wm.swift` or `skhd/panes.swift`? Run `./install.sh` again to rebuild.
+Edited one of the `.swift` files? Run `./install.sh` again to rebuild.
 
 SIP stays on. yabai's scripting addition isn't needed.
 
@@ -52,7 +52,7 @@ A few I use all day:
 - `⌥h/j/k/l` focus the window in that direction. If there's nothing there it hops to the next screen.
 - `⌃⌥h/l` swap with the neighbour (tiled) or snap to a half (floating).
 - `⌃⌥⌘k` send the window to the screen above, focus follows.
-- `⌥⇧Space` labels on every button, link, file and chat row. Type the letters to click. Finish a label with `⌘` held for cmd-click, `⌥` for right-click. Press `⌥⇧Space` again for pixel mode, which finds stuff apps hide (Notion's checkboxes, for example).
+- `⌥⇧Space` labels on every button, link, file and chat row. Type the letters to click. Finish a label with `⌘` held for cmd-click, `⌃` for right-click. Press `⌥⇧Space` again for pixel mode, which finds stuff apps hide (Notion's checkboxes, for example).
 - `⌥⇧J` scroll mode. Hold `j`/`k` for a smooth scroll, `Tab` goes to the next pane, `1`-`9` jumps to one. Every pane that scrolls gets a number.
 - `⌥S` screenshot of the focused window straight to the clipboard.
 
@@ -107,6 +107,7 @@ yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
 skhd/wm.swift        what the hotkeys do, all of it
 skhd/panes.swift     finds the scrollable panes for scroll mode
+skhd/labels.swift    adds labels Neru misses (icons in Electron apps, notification banners)
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
 agent-skill/         Claude Code skill for driving all of this cheaply
@@ -131,7 +132,9 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - Unplug a screen and yabai renumbers the rest. `⌥3` now goes to the last screen you have instead of doing nothing.
 - Right after a desktop or fullscreen switch yabai says nothing is focused for a moment. I took that as "nothing to do" and quit, so keys felt random. Now it waits a bit, then uses the top window on that desktop.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
-- `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
+- `⌥⇧N` used to label the banners plus everything in the app behind them, so good luck finding the right one. `labels.swift` only hands Neru the banners.
+- Electron apps forget to tell macOS about small stuff, like the cross on a tab in Claude. `labels.swift` runs Neru's `contour` scan next to the normal one and keeps the icons that have no label yet.
+- Right-click was `⌥` + label for a while and did nothing half the time. skhd grabs `⌥HJKL`, `⌥F` and `⌥S` before Neru gets to see them. It's `⌃` now.
 - Don't use yabai's `--toggle native-fullscreen`. It froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `wm` flips AXFullScreen itself, with a timeout.
 - This used to be 13 shell scripts and 4 Swift helpers. Every key press started bash, perl and jq a few times over. One program talking to yabai's socket is about a third of the code, and focus went from 129 ms to 78 ms, most of which is macOS.
 - skhd runs every command through your login shell, so a slow `.zshenv` slows down every key. install.sh points skhd at `/bin/dash` instead.

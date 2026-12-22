@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - name: shell syntax
@@ -20,3 +20,4 @@ jobs:
         run: |
           swiftc -O skhd/wm.swift -o "$RUNNER_TEMP/wm"
           swiftc -O skhd/panes.swift -o "$RUNNER_TEMP/panes"
+          swiftc -O skhd/labels.swift -o "$RUNNER_TEMP/labels"

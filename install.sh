@@ -17,7 +17,7 @@ need borders FelixKratz/formulae/borders
 need neru    --cask y3owk1n/tap/neru
 
 mkdir -p ~/.config/skhd
-for p in wm panes; do
+for p in wm panes labels; do
   swiftc -O "$here/skhd/$p.swift" -o ~/.config/skhd/$p.new && mv ~/.config/skhd/$p.new ~/.config/skhd/$p
 done
 

@@ -371,6 +371,5 @@ case "tile": y("space", "--layout", list("--spaces", "--space").first?.s("type")
 case "shot": shotKey(arg, args[3] == "file")
 case "refocus": _ = current()                                 // yabai signal: never leave nothing focused
 case "heal": setsid(); pause(4); heal(list("--windows"))   // yabai signal: an app started, or the Mac woke up
-case "pointer": CGWarpMouseCursorPosition(CGPoint(x: Double(arg) ?? 0, y: Double(args[3]) ?? 0))
-default: print("usage: wm focus|place|move|send|desktop|shot|refocus|heal|pointer ..."); exit(1)
+default: print("usage: wm focus|place|move|send|desktop|shot|refocus|heal ..."); exit(1)
 }
