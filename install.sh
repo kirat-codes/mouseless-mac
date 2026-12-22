@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installs the tools, builds the swift helpers, links the configs into ~/.config, starts everything.
+# installs the tools, builds the swift program, links the configs into ~/.config, starts everything.
 # existing configs get moved to *.bak first, nothing is deleted. safe to run again.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -14,14 +14,10 @@ need() { # need <command> <brew install args>: skips anything you already have
 need yabai   asmvik/formulae/yabai
 need skhd    asmvik/formulae/skhd
 need borders FelixKratz/formulae/borders
-need jq      jq
 need neru    --cask y3owk1n/tap/neru
 
-# the scripts and neru look for these in ~/.config/skhd/bin
-mkdir -p ~/.config/skhd/bin
-for src in "$here"/skhd/bin-src/*.swift; do
-  swiftc -O "$src" -o ~/.config/skhd/bin/"$(basename "$src" .swift)"
-done
+mkdir -p ~/.config/skhd
+swiftc -O "$here/skhd/wm.swift" -o ~/.config/skhd/wm.new && mv ~/.config/skhd/wm.new ~/.config/skhd/wm
 
 link() { # link <repo path> <target>
   local bak="$2.bak"
@@ -36,12 +32,21 @@ link() { # link <repo path> <target>
 link "$here/yabai/yabairc"      ~/.config/yabai/yabairc
 link "$here/borders/bordersrc"  ~/.config/borders/bordersrc
 link "$here/neru/config.toml"   ~/.config/neru/config.toml
-for f in "$here"/skhd/skhdrc "$here"/skhd/*.sh; do link "$f" ~/.config/skhd/"$(basename "$f")"; done
-chmod +x "$here"/skhd/*.sh "$here/yabai/yabairc" "$here/borders/bordersrc"
+link "$here/skhd/skhdrc"        ~/.config/skhd/skhdrc
+chmod +x "$here/yabai/yabairc" "$here/borders/bordersrc"
 
 # restart so a second run picks up config changes. restart fails if the service isn't there yet, so start it then.
 yabai --restart-service 2>/dev/null || yabai --start-service
-skhd --restart-service 2>/dev/null || skhd --start-service
+# skhd runs each key through $SHELL. dash starts faster than zsh plus whatever is in your .zshenv.
+skhd --start-service 2>/dev/null || true
+for p in ~/Library/LaunchAgents/com.*.skhd.plist; do
+  [ -e "$p" ] || continue
+  /usr/libexec/PlistBuddy -c 'Set :EnvironmentVariables:SHELL /bin/dash' "$p" 2>/dev/null ||
+    /usr/libexec/PlistBuddy -c 'Add :EnvironmentVariables:SHELL string /bin/dash' "$p"
+  launchctl bootout "gui/$UID/$(basename "$p" .plist)" 2>/dev/null || true
+done
+sleep 1
+skhd --start-service
 brew services restart borders || true
 # as a service, neru comes back after a reboot
 neru services install 2>/dev/null || neru services start 2>/dev/null || open -a Neru || true
@@ -52,7 +57,6 @@ cat <<'EOF'
 done. now the part macos won't let a script do, in System Settings:
   Privacy & Security > Accessibility: turn on yabai, skhd, Neru
   Privacy & Security > Screen & System Audio Recording: turn on skhd (screenshot keys) and Neru (pixel mode)
-  Keyboard > Keyboard Shortcuts > Mission Control: turn on "Switch to Desktop 1", 2, 3... (desktop keys)
   Desktop & Dock > Mission Control: "Displays have separate Spaces" on, "Automatically rearrange Spaces" off
 then run: yabai --restart-service; skhd --restart-service; neru services restart
 EOF

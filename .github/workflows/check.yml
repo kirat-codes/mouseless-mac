@@ -12,13 +12,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: shell syntax
         run: |
-          for f in install.sh skhd/*.sh yabai/yabairc borders/bordersrc; do
+          for f in install.sh yabai/yabairc borders/bordersrc; do
             echo "$f"
             bash -n "$f"
           done
-      - name: build the swift helpers
-        run: |
-          for f in skhd/bin-src/*.swift; do
-            echo "$f"
-            swiftc -O "$f" -o "$RUNNER_TEMP/$(basename "$f" .swift)"
-          done
+      - name: build wm
+        run: swiftc -O skhd/wm.swift -o "$RUNNER_TEMP/wm"

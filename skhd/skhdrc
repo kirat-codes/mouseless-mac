@@ -1,114 +1,67 @@
-# Keyboard-only window control. yabai tiles; skhd maps keys; scripts live here.
-#
-#   Option (⌥)            focus and arrange
-#   Ctrl+Option (⌃⌥)      Rectangle-style placement
-#   Ctrl+Option+Cmd (⌃⌥⌘) move windows between screens
-#   h j k l = left down up right everywhere; arrow keys still work as backups.
+# skhd: which key does what. All the logic is in wm.swift.
+# One modifier per job: ⌥ focus, ⌃⌥ place, ⌃⌥⌘ send away, ⌃⌥⇧ resize. (⌥⇧ is Neru.)
 
-# ---- Focus ----
-alt - h   : ~/.config/skhd/focus.sh west
-alt - j   : ~/.config/skhd/focus.sh south
-alt - k   : ~/.config/skhd/focus.sh north
-alt - l   : ~/.config/skhd/focus.sh east
-alt - tab : yabai -m window --focus recent        # back to the last window
-alt - 1   : ~/.config/skhd/run.sh screen 1
-alt - 2   : ~/.config/skhd/run.sh screen 2
-alt - 3   : ~/.config/skhd/run.sh screen 3
+# ⌥ focus
+alt - h   : ~/.config/skhd/wm focus left
+alt - j   : ~/.config/skhd/wm focus down
+alt - k   : ~/.config/skhd/wm focus up
+alt - l   : ~/.config/skhd/wm focus right
+alt - 1   : ~/.config/skhd/wm focus 1
+alt - 2   : ~/.config/skhd/wm focus 2
+alt - 3   : ~/.config/skhd/wm focus 3
+alt - tab : yabai -m window --focus recent
 
-# ---- Arrange tiles ----
+# this desktop
+alt - f : ~/.config/skhd/wm place max
+alt - t : ~/.config/skhd/wm tile
+alt - r : yabai -m space --rotate 90
+alt - b : yabai -m space --balance
 
-# Move the divider. Tries the far edge, then the near edge, so the divider
-# moves the same way whichever side of it you are on.
-shift + ctrl + alt - h : ~/.config/skhd/run.sh narrower
-shift + ctrl + alt - l : ~/.config/skhd/run.sh wider
-shift + ctrl + alt - k : ~/.config/skhd/run.sh shorter
-shift + ctrl + alt - j : ~/.config/skhd/run.sh taller
+# ⌃⌥ place: swap with the neighbour, or take that half when alone
+ctrl + alt - h : ~/.config/skhd/wm place left
+ctrl + alt - j : ~/.config/skhd/wm place down
+ctrl + alt - k : ~/.config/skhd/wm place up
+ctrl + alt - l : ~/.config/skhd/wm place right
+ctrl + alt - u : ~/.config/skhd/wm place top-left
+ctrl + alt - i : ~/.config/skhd/wm place top-right
+ctrl + alt - n : ~/.config/skhd/wm place bottom-left
+ctrl + alt - m : ~/.config/skhd/wm place bottom-right
+ctrl + alt - d : ~/.config/skhd/wm place third-1
+ctrl + alt - f : ~/.config/skhd/wm place third-2
+ctrl + alt - g : ~/.config/skhd/wm place third-3
+ctrl + alt - e : ~/.config/skhd/wm place two-thirds-1
+ctrl + alt - t : ~/.config/skhd/wm place two-thirds-2
+ctrl + alt - c : ~/.config/skhd/wm place center
+ctrl + alt - return    : ~/.config/skhd/wm place max
+ctrl + alt - backspace : ~/.config/skhd/wm place restore
 
-alt - f : ~/.config/skhd/run.sh fill       # fill the screen / go back (also leaves green-button fullscreen)
-alt - b : ~/.config/skhd/run.sh balance    # make all splits equal
-alt - r : ~/.config/skhd/run.sh rotate     # side by side <-> stacked
-alt - t : ~/.config/skhd/run.sh layout     # this screen: tiled <-> free
+# ⌃⌥⇧ resize
+shift + ctrl + alt - h : yabai -m window --resize right:-60:0  || yabai -m window --resize left:-60:0
+shift + ctrl + alt - l : yabai -m window --resize right:60:0   || yabai -m window --resize left:60:0
+shift + ctrl + alt - k : yabai -m window --resize bottom:0:-60 || yabai -m window --resize top:0:-60
+shift + ctrl + alt - j : yabai -m window --resize bottom:0:60  || yabai -m window --resize top:0:60
 
-# ---- Rectangle keys ----
-# Halves: h j k l (arrows also work)
-ctrl + alt - h     : ~/.config/skhd/place.sh left
-ctrl + alt - j     : ~/.config/skhd/place.sh bottom
-ctrl + alt - k     : ~/.config/skhd/place.sh top
-ctrl + alt - l     : ~/.config/skhd/place.sh right
-ctrl + alt - left  : ~/.config/skhd/place.sh left
-ctrl + alt - down  : ~/.config/skhd/place.sh bottom
-ctrl + alt - up    : ~/.config/skhd/place.sh top
-ctrl + alt - right : ~/.config/skhd/place.sh right
-# Corners: u i on top, n m below (a square under your right hand)
-ctrl + alt - u : ~/.config/skhd/place.sh top-left
-ctrl + alt - i : ~/.config/skhd/place.sh top-right
-ctrl + alt - n : ~/.config/skhd/place.sh bottom-left
-ctrl + alt - m : ~/.config/skhd/place.sh bottom-right
-# Thirds d f g, two-thirds e t, centre c
-ctrl + alt - d : ~/.config/skhd/place.sh first-third
-ctrl + alt - f : ~/.config/skhd/place.sh center-third
-ctrl + alt - g : ~/.config/skhd/place.sh last-third
-ctrl + alt - e : ~/.config/skhd/place.sh first-two-thirds
-ctrl + alt - t : ~/.config/skhd/place.sh last-two-thirds
-ctrl + alt - c : ~/.config/skhd/place.sh center
-ctrl + alt - return    : ~/.config/skhd/place.sh max
-ctrl + alt - backspace : ~/.config/skhd/place.sh restore
+# ⌃⌥⌘ send the window: hjkl to a screen, 1-9 [ ] to a desktop, = new desktop, - remove it
+ctrl + alt + cmd - h : ~/.config/skhd/wm move left
+ctrl + alt + cmd - j : ~/.config/skhd/wm move down
+ctrl + alt + cmd - k : ~/.config/skhd/wm move up
+ctrl + alt + cmd - l : ~/.config/skhd/wm move right
+ctrl + alt + cmd - 1 : ~/.config/skhd/wm send 1
+ctrl + alt + cmd - 2 : ~/.config/skhd/wm send 2
+ctrl + alt + cmd - 3 : ~/.config/skhd/wm send 3
+ctrl + alt + cmd - 4 : ~/.config/skhd/wm send 4
+ctrl + alt + cmd - 5 : ~/.config/skhd/wm send 5
+ctrl + alt + cmd - 6 : ~/.config/skhd/wm send 6
+ctrl + alt + cmd - 7 : ~/.config/skhd/wm send 7
+ctrl + alt + cmd - 8 : ~/.config/skhd/wm send 8
+ctrl + alt + cmd - 9 : ~/.config/skhd/wm send 9
+ctrl + alt + cmd - 0x21 : ~/.config/skhd/wm send prev
+ctrl + alt + cmd - 0x1E : ~/.config/skhd/wm send next
+ctrl + alt + cmd - 0x18 : ~/.config/skhd/wm desktop new
+ctrl + alt + cmd - 0x1B : ~/.config/skhd/wm desktop remove
 
-# ---- Move windows between screens ----
-# Focus follows the window.
-ctrl + alt + cmd - h : ~/.config/skhd/move.sh west
-ctrl + alt + cmd - j : ~/.config/skhd/move.sh south
-ctrl + alt + cmd - k : ~/.config/skhd/move.sh north
-ctrl + alt + cmd - l : ~/.config/skhd/move.sh east
-ctrl + alt + cmd - left  : ~/.config/skhd/move.sh west
-ctrl + alt + cmd - down  : ~/.config/skhd/move.sh south
-ctrl + alt + cmd - up    : ~/.config/skhd/move.sh north
-ctrl + alt + cmd - right : ~/.config/skhd/move.sh east
-ctrl + alt + cmd - n : ~/.config/skhd/move.sh next
-ctrl + alt + cmd - p : ~/.config/skhd/move.sh prev
-shift + alt - 1 : ~/.config/skhd/move.sh 1
-shift + alt - 2 : ~/.config/skhd/move.sh 2
-shift + alt - 3 : ~/.config/skhd/move.sh 3
-# Add Shift: send it there but keep working where you are.
-shift + ctrl + alt + cmd - h : ~/.config/skhd/move.sh west  --stay
-shift + ctrl + alt + cmd - j : ~/.config/skhd/move.sh south --stay
-shift + ctrl + alt + cmd - k : ~/.config/skhd/move.sh north --stay
-shift + ctrl + alt + cmd - l : ~/.config/skhd/move.sh east  --stay
-shift + ctrl + alt + cmd - n : ~/.config/skhd/move.sh next  --stay
-shift + ctrl + alt + cmd - p : ~/.config/skhd/move.sh prev  --stay
-
-# ---- Desktops (Mission Control) ----
-# Switch: macOS's own ctrl+1..9 (desktops numbered across all screens).
-# Send the window to desktop N of ITS screen (counted left to right); focus follows.
-ctrl + alt + cmd - 1 : ~/.config/skhd/sendspace.sh 1
-ctrl + alt + cmd - 2 : ~/.config/skhd/sendspace.sh 2
-ctrl + alt + cmd - 3 : ~/.config/skhd/sendspace.sh 3
-ctrl + alt + cmd - 4 : ~/.config/skhd/sendspace.sh 4
-ctrl + alt + cmd - 5 : ~/.config/skhd/sendspace.sh 5
-ctrl + alt + cmd - 6 : ~/.config/skhd/sendspace.sh 6
-ctrl + alt + cmd - 7 : ~/.config/skhd/sendspace.sh 7
-ctrl + alt + cmd - 8 : ~/.config/skhd/sendspace.sh 8
-ctrl + alt + cmd - 9 : ~/.config/skhd/sendspace.sh 9
-ctrl + alt + cmd - 0x21 : ~/.config/skhd/sendspace.sh prev        # [
-ctrl + alt + cmd - 0x1E : ~/.config/skhd/sendspace.sh next        # ]
-# Add Shift: send it there but stay where you are.
-shift + ctrl + alt + cmd - 1 : ~/.config/skhd/sendspace.sh 1 --stay
-shift + ctrl + alt + cmd - 2 : ~/.config/skhd/sendspace.sh 2 --stay
-shift + ctrl + alt + cmd - 3 : ~/.config/skhd/sendspace.sh 3 --stay
-shift + ctrl + alt + cmd - 4 : ~/.config/skhd/sendspace.sh 4 --stay
-shift + ctrl + alt + cmd - 5 : ~/.config/skhd/sendspace.sh 5 --stay
-shift + ctrl + alt + cmd - 6 : ~/.config/skhd/sendspace.sh 6 --stay
-shift + ctrl + alt + cmd - 7 : ~/.config/skhd/sendspace.sh 7 --stay
-shift + ctrl + alt + cmd - 8 : ~/.config/skhd/sendspace.sh 8 --stay
-shift + ctrl + alt + cmd - 9 : ~/.config/skhd/sendspace.sh 9 --stay
-shift + ctrl + alt + cmd - 0x21 : ~/.config/skhd/sendspace.sh prev --stay
-shift + ctrl + alt + cmd - 0x1E : ~/.config/skhd/sendspace.sh next --stay
-# New desktop on the focused screen (=), remove the current desktop (-).
-ctrl + alt + cmd - 0x18 : ~/.config/skhd/newdesktop.sh
-ctrl + alt + cmd - 0x1B : ~/.config/skhd/removedesktop.sh
-
-# ---- Screenshots (follow focus). No shift: clipboard. Shift: file. ----
-alt - s                : ~/.config/skhd/shot.sh window clip
-shift + alt - s        : ~/.config/skhd/shot.sh window file
-ctrl + alt - s         : ~/.config/skhd/shot.sh display clip
-shift + ctrl + alt - s : ~/.config/skhd/shot.sh display file
+# screenshots of what has focus: ⌥S window, ⌃⌥S screen (clipboard; add ⇧ for a file)
+alt - s                : ~/.config/skhd/wm shot window
+shift + alt - s        : ~/.config/skhd/wm shot window file
+ctrl + alt - s         : ~/.config/skhd/wm shot screen
+shift + ctrl + alt - s : ~/.config/skhd/wm shot screen file

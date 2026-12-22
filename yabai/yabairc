@@ -1,61 +1,18 @@
 #!/usr/bin/env sh
-# yabai: automatic tiling (bsp = binary space partitioning). SIP stays on, so
-# no scripting addition: moving windows between desktops is done by macOS.
+# yabai: every new window splits the focused one's space in two. SIP stays on.
+yabai -m config layout bsp window_origin_display focused mouse_modifier alt \
+  top_padding 8 bottom_padding 8 left_padding 8 right_padding 8 window_gap 8
 
-# Layout: each new window splits the focused window's space in two.
-yabai -m config layout                bsp
-yabai -m config window_placement      second_child   # new window goes right/below
-yabai -m config window_origin_display focused        # new windows open where you are
-yabai -m config auto_balance          off
-yabai -m config split_ratio           0.50
-
-# Gaps between windows and screen edges, in pixels.
-yabai -m config top_padding    8
-yabai -m config bottom_padding 8
-yabai -m config left_padding   8
-yabai -m config right_padding  8
-yabai -m config window_gap     8
-
-# Focus stays where the keyboard puts it.
-yabai -m config mouse_follows_focus off
-yabai -m config focus_follows_mouse off
-
-# Hold Option and drag: left button moves a window, right button resizes it.
-yabai -m config mouse_modifier alt
-yabai -m config mouse_action1  move
-yabai -m config mouse_action2  resize
-yabai -m config mouse_drop_action swap
-
-# ---- Windows that float instead of tiling ----
-yabai -m rule --add app="^(System Settings|System Information|Calculator|Archive Utility|Activity Monitor|Neru)$" manage=off
-yabai -m rule --add app="^(1Password|Raycast|Alfred|Keychain Access|Font Book|Disk Utility|Screenshot|Photo Booth|QuickTime Player|Installer|Software Update)$" manage=off
-# test-automation browsers (Playwright etc.) size themselves; tiling them just fights the test
-yabai -m rule --add app="^(Google Chrome for Testing|Chromium)$" manage=off
-yabai -m rule --add app="^Finder$" title="^(Copy|Move|Connect|Info|.* Info|Preferences|Settings|Delete|Trash)" manage=off
-yabai -m rule --add title="^(Open|Save|Save As|Export|Print|Choose.*)$" manage=off
-yabai -m rule --add title="^(Settings|Preferences)" manage=off
-# Picture-in-picture and Google Meet's pop-out window
-yabai -m rule --add title="^Picture.in.Picture$" manage=off
-yabai -m rule --add app="^Brave Browser$" title="^Meet - [a-z]{3}-[a-z]{4}-[a-z]{3}$" manage=off
+# These float instead of tiling
+yabai -m rule --add app="^(System Settings|System Information|Calculator|Archive Utility|Activity Monitor|Neru|Raycast|Keychain Access|Font Book|Disk Utility|Screenshot|Photo Booth|QuickTime Player|Installer|Software Update|Google Chrome for Testing|Chromium)$" manage=off
+yabai -m rule --add app="^Finder$" title="^(Copy|Move|Connect|Info|.* Info|Delete|Trash)" manage=off
+yabai -m rule --add title="^(Open|Save|Save As|Export|Print|Choose.*|Settings.*|Preferences.*|Picture.in.Picture|Meet - [a-z]{3}-[a-z]{4}-[a-z]{3})$" manage=off
 yabai -m rule --apply
 
-# ---- Never lose focus ----
-# When a window closes, minimises, hides or its app quits, focus the top window on
-# the same desktop. An empty desktop stays empty, so you are never bounced away.
-refocus="$HOME/.config/skhd/refocus.sh"
-yabai -m signal --add event=window_destroyed       label=refocus_destroyed  action="$refocus"
-yabai -m signal --add event=window_minimized       label=refocus_minimized  action="$refocus"
-yabai -m signal --add event=application_terminated label=refocus_terminated action="$refocus"
-yabai -m signal --add event=application_hidden     label=refocus_hidden     action="$refocus"
-yabai -m signal --add event=space_changed          label=refocus_space      action="$refocus"
-yabai -m signal --add event=display_changed        label=refocus_display    action="$refocus"
-
-# ---- Never lose a window ----
-# yabai can miss an app that restarts. Check a few seconds after a launch, a wake
-# or a screen change. Detached, because a repair restarts yabai itself.
-heal='perl -MPOSIX -e "fork and exit; setsid; sleep 4; exec @ARGV" "$HOME/.config/skhd/heal.sh" >/dev/null 2>&1'
-yabai -m signal --add event=application_launched label=heal_launched action="$heal"
-yabai -m signal --add event=system_woke          label=heal_woke     action="$heal"
-yabai -m signal --add event=display_added        label=heal_display  action="$heal"
-
-# Focus border: JankyBorders runs as its own service (~/.config/borders/bordersrc).
+# Never leave nothing focused, and repair yabai when it loses an app that restarted
+for e in window_destroyed window_minimized application_hidden space_changed display_changed; do
+  yabai -m signal --add event=$e label=refocus_$e action="$HOME/.config/skhd/wm refocus"
+done
+for e in application_launched system_woke display_added; do
+  yabai -m signal --add event=$e label=heal_$e action="$HOME/.config/skhd/wm heal"
+done

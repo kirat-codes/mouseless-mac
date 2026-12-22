@@ -2,15 +2,15 @@
 
 `⌥` = Option, `⌃` = Control, `⌘` = Command, `⇧` = Shift. A white border shows which window has focus.
 
-**The pattern:** `H J K L` = left, down, up, right everywhere. Arrow keys still work as backups.
+**The pattern:** `H J K L` = left, down, up, right everywhere.
 
 | Modifier | Family |
 |---|---|
 | `⌥` | Focus and arrange |
 | `⌃⌥` | Rectangle-style placement |
-| `⌃⌥⌘` | Move windows between screens |
+| `⌃⌥⌘` | Send windows to another screen or desktop |
+| `⌃⌥⇧` | Resize |
 | `⌥⇧` + `Space` `J` `;` `N` | Inside apps (Neru): click, scroll, point, notifications |
-| add `⇧` | The "stronger" version (move divider, send but stay) |
 
 ## Focus
 | Keys | Does |
@@ -34,7 +34,7 @@ Any key that arranges, moves or sends a green-button fullscreen window takes it 
 ## Rectangle keys
 | Keys | Tiled screen | Free screen |
 |---|---|---|
-| `⌃⌥H` `J` `K` `L` (or arrows) | Swap into that side (nothing at the edge); alone on the desktop, that half (`⌃⌥⌫` puts it back in the tiles) | Left / bottom / top / right half |
+| `⌃⌥H` `J` `K` `L` | Swap into that side (nothing at the edge); alone on the desktop, that half (`⌃⌥⌫` puts it back in the tiles) | Left / bottom / top / right half |
 | `⌃⌥↩` | Fill the screen | Maximise |
 | `⌃⌥⌫` | Restore: un-fill, or put a lifted window back | |
 | `⌃⌥U` `I` / `N` `M` | Lift the window into a corner: top-left, top-right / bottom-left, bottom-right | Corner |
@@ -45,10 +45,7 @@ Any key that arranges, moves or sends a green-button fullscreen window takes it 
 ## Move windows between screens
 | Keys | Does |
 |---|---|
-| `⌃⌥⌘H` `J` `K` `L` (or arrows) | Move the window to the screen on that side; focus follows |
-| `⌃⌥⌘N` / `⌃⌥⌘P` | Move it to the next / previous screen (cycles) |
-| `⌥⇧1` `⌥⇧2` `⌥⇧3` | Move it to screen 1 / 2 / 3 |
-| `⌃⌥⌘⇧H J K L N P` | Same moves, but you stay on the current screen |
+| `⌃⌥⌘H` `J` `K` `L` | Move the window to the screen on that side; focus follows |
 
 "That side" means where the screens really sit. On my desk (monitor above, iPad on the left): from the laptop, `K` = monitor and `H` = iPad; from the monitor, `L` = laptop and `J` = iPad; from the iPad, `K` = monitor and `L` = laptop.
 
@@ -63,11 +60,10 @@ Dragging with the mouse also works: drop on empty space to move, or on a window 
 | `⌃←` / `⌃→` | Previous / next desktop (macOS) |
 | `⌃⌥⌘1` … `⌃⌥⌘9` | Send the window to desktop N **of its screen** (counted left to right); you follow it |
 | `⌃⌥⌘[` / `⌃⌥⌘]` | Send it to the previous / next desktop; you follow it |
-| `⌃⌥⌘⇧` + any of those | Send it, but stay where you are |
-| `⌃⌥⌘=` | New desktop on this screen (~2 s) |
+| `⌃⌥⌘=` | New desktop on this screen (~1 s) |
 | `⌃⌥⌘-` | Remove this desktop (~3 s; refuses the last one on a screen) |
 
-Sending takes ~3 s for terminal-type apps and ~4–6 s for Brave, Claude and Finder, because it goes through Mission Control (you'll see it flash). The cursor is put back where it was. Green-button fullscreen windows leave fullscreen first (~2 s extra).
+Sending takes ~3 s, because it goes through Mission Control (you'll see it flash). The cursor is put back where it was. Green-button fullscreen windows leave fullscreen first (~2 s extra).
 Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 
 ## Screenshots (follow focus)
@@ -97,7 +93,7 @@ After `brew upgrade`, macOS may ask you to allow Neru under Accessibility again.
 ## Files
 - `~/.config/yabai/yabairc`: layout, float rules, focus signals
 - `~/.config/skhd/skhdrc`: every key above
-- `~/.config/skhd/*.sh`: the logic behind the keys (`focus`, `place`, `move`, `run`, `display_toward`, `shot`, `sendspace`, `unfs`, `newdesktop`, `removedesktop`), plus `heal` (repairs yabai by itself, log in `/tmp/skhd-heal.log`), `refocus` and the shared `lib`
-- `~/.config/skhd/bin/`: small Swift helpers (`spacedrag`, `pointer`, `unfullscreen`, `onscreen`)
+- `~/.config/skhd/wm.swift`: the logic behind every key, one program. After editing it: `cd ~/.config/skhd && swiftc -O wm.swift -o wm`
+- `/tmp/wm.log`: when it had to restart a stuck yabai
 - `~/.config/neru/config.toml`: in-app labels and scroll
 - `~/.config/borders/bordersrc`: the focus border

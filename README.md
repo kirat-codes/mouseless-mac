@@ -16,13 +16,12 @@ cd mouseless-mac
 
 You need macOS 14 or newer, [Homebrew](https://brew.sh) and the Xcode command line tools (`xcode-select --install`).
 
-The script brew-installs whatever you're missing out of yabai, skhd, borders, jq and Neru, builds the Swift helpers, symlinks the configs into `~/.config` (your old ones get renamed to `.bak`) and starts everything.
+The script brew-installs whatever you're missing out of yabai, skhd, borders and Neru, builds the one Swift program behind the keys, symlinks the configs into `~/.config` (your old ones get renamed to `.bak`) and starts everything.
 
 Then the part macOS won't let a script do, all in System Settings:
 
 - Privacy & Security > Accessibility: turn on yabai, skhd and Neru.
 - Privacy & Security > Screen & System Audio Recording: turn on skhd for the screenshot keys and Neru for pixel mode.
-- Keyboard > Keyboard Shortcuts > Mission Control: turn on "Switch to Desktop 1", 2, 3 and so on. The keys that send windows to another desktop press these.
 - Desktop & Dock > Mission Control: "Displays have separate Spaces" on, "Automatically rearrange Spaces based on most recent use" off.
 
 Restart the three so they pick it up:
@@ -33,11 +32,13 @@ yabai --restart-service; skhd --restart-service; neru services restart
 
 The configs are symlinks, so keep the cloned folder where it is and edit the files there. To update, `git pull` and run `./install.sh` again.
 
+Edited `skhd/wm.swift`? Run `./install.sh` again to rebuild it.
+
 SIP stays on. yabai's scripting addition isn't needed.
 
 ## The keys
 
-Everything uses `h j k l` for directions (arrows work too). The modifier tells you what kind of thing you're doing:
+Everything uses `h j k l` for directions. The modifier tells you what kind of thing you're doing:
 
 | Modifier | What it does |
 |---|---|
@@ -104,8 +105,7 @@ mkdir -p ~/.claude/skills && cp -R agent-skill/mac-keyboard-control ~/.claude/sk
 ```
 yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
-skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, unfs.sh, shot.sh ...
-skhd/bin-src/        small Swift helpers, built into ~/.config/skhd/bin by install.sh
+skhd/wm.swift        what the hotkeys do, all of it
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
 agent-skill/         Claude Code skill for driving all of this cheaply
@@ -113,23 +113,25 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 
 ## Stuff that bit me
 
-- yabai's own `--focus east` only sees tiled windows. `focus.sh` does it by geometry so floating windows and picture-in-picture don't break it.
-- yabai's `--display west` guessed wrong for my layout. `display_toward.sh` picks the screen by where it physically sits.
+- yabai's own `--focus east` only sees tiled windows. `wm focus` does it by geometry so floating windows and picture-in-picture don't break it.
+- yabai's `--display west` guessed wrong for my layout. `wm` picks the screen by where it physically sits.
 - Neru only labels the screen the pointer is on, so every Neru hotkey moves the pointer to the focused window first.
 - WhatsApp (Catalyst) reports its tabs and chat rows as plain text, and Finder's icon view files are images. Both need `additional_clickable_roles`, see the config.
 - Notion pages are one giant text area as far as accessibility goes, so normal hints stop at the edge. That's what the second `⌥⇧Space` press is for.
 - Finder list view gets a label on every cell, which is a lot. I use icon or column view, or just type the start of a file name.
-- Without SIP off, yabai can't move windows between desktops. `sendspace.sh` fakes it by dragging, which works but takes 2-6 s. Good enough for me.
+- Without SIP off, yabai can't move windows between desktops. `wm send` drags the window's thumbnail in Mission Control for you, which works but takes about 3 s. Good enough for me.
 - After `brew upgrade` you sometimes have to re-tick Accessibility for Neru.
-- yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `unfs.sh` takes it out of fullscreen and puts it back in the layout, and the keys that arrange, move or send a window run it first. Costs ~2 s of macOS animation, nothing I can do about that.
-- Mashing keys fast used to start a few scripts at once and they'd fight over the same window. Now the scripts that move windows all take one lock (`lockf`) and just queue up in order.
-- yabai can lose an app that just restarted (or updated itself). The window is right there, but yabai has no handle on it, so `⌥HJKL` skips it like it doesn't exist. Only restarting yabai fixes that, so `heal.sh` spots it and does the restart for you, on app launch, on wake and when you press a focus key. Same script rescues a frozen yabai.
-- The frozen check has to run before the lock. I had it after, so when yabai hung every key just waited 15 s and gave up.
+- yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `wm` takes it out of fullscreen and puts it back in the layout before it arranges, moves or sends it. Costs ~2 s of macOS animation, nothing I can do about that.
+- Mashing keys fast used to start a few commands at once and they'd fight over the same window. Now they take a lock and queue up in order.
+- yabai can lose an app that just restarted (or updated itself). The window is right there, but yabai has no handle on it, so `⌥HJKL` skips it like it doesn't exist. Only restarting yabai fixes that, so `wm heal` spots it and does the restart for you, on app launch, on wake and after a focus key. A frozen yabai gets restarted too.
 - Unplug a screen and yabai renumbers the rest. `⌥3` now goes to the last screen you have instead of doing nothing.
-- Right after a desktop or fullscreen switch yabai says nothing is focused for a moment. My scripts took that as "nothing to do" and quit, so keys felt random. `lib.sh` now waits a bit, then uses the top window on that desktop.
+- Right after a desktop or fullscreen switch yabai says nothing is focused for a moment. I took that as "nothing to do" and quit, so keys felt random. Now it waits a bit, then uses the top window on that desktop.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
 - `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
-- Don't use yabai's `--toggle native-fullscreen`. It froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `unfullscreen.swift` flips AXFullScreen itself in its own process with a 3 s timeout, and the scripts restart yabai if it stops answering.
+- Don't use yabai's `--toggle native-fullscreen`. It froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `wm` flips AXFullScreen itself, with a timeout.
+- This used to be 13 shell scripts and 4 Swift helpers. Every key press started bash, perl and jq a few times over. One program talking to yabai's socket is about a third of the code, and focus went from 129 ms to 78 ms, most of which is macOS.
+- skhd runs every command through your login shell, so a slow `.zshenv` slows down every key. install.sh points skhd at `/bin/dash` instead.
+- Mission Control ignores a drag for the first bit of its opening animation, even though accessibility already reports the thumbnails in place. Hence the 0.3 s wait.
 
 ## Credits
 
