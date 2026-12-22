@@ -29,7 +29,7 @@
 | `⌥R` | Rotate: side by side <-> stacked |
 | `⌥T` | This screen: tiled <-> free |
 
-Any tiling, screen or desktop key on a green-button fullscreen window takes it out of fullscreen first (~2 s animation, a macOS limitation).
+Any key that arranges, moves or sends a green-button fullscreen window takes it out of fullscreen first (~2 s animation, a macOS limitation).
 
 ## Rectangle keys
 | Keys | Tiled screen | Free screen |
@@ -97,7 +97,7 @@ After `brew upgrade`, macOS may ask you to allow Neru under Accessibility again.
 ## Files
 - `~/.config/yabai/yabairc`: layout, float rules, focus signals
 - `~/.config/skhd/skhdrc`: every key above
-- `~/.config/skhd/*.sh`: the logic behind the keys (`focus`, `place`, `move`, `display_toward`, `shot`, `sendspace`, `unfs`, `newdesktop`, `removedesktop`)
-- `~/.config/skhd/bin/spacedrag` (source in `src/`): the mouse/Mission Control helper for desktop moves
+- `~/.config/skhd/*.sh`: the logic behind the keys (`focus`, `place`, `move`, `run`, `display_toward`, `shot`, `sendspace`, `unfs`, `newdesktop`, `removedesktop`), plus `heal` (repairs yabai by itself, log in `/tmp/skhd-heal.log`), `refocus` and the shared `lib`
+- `~/.config/skhd/bin/`: small Swift helpers (`spacedrag`, `pointer`, `unfullscreen`, `onscreen`)
 - `~/.config/neru/config.toml`: in-app labels and scroll
 - `~/.config/borders/bordersrc`: the focus border

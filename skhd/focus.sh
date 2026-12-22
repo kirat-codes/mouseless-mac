@@ -4,11 +4,25 @@
 # that way (or nothing is focused), focus moves to the display that way.
 # Usage: focus.sh east         focus it
 #        focus.sh east --dry   only print which window would get focus
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
 set -o pipefail
 
 dir="$1"
-windows=$(yabai -m query --windows) || exit 1
+windows=$(yabai -m query --windows 2>/dev/null)
+# Windows yabai has no handle on. Some apps always have a few harmless hidden ones
+# (heal.sh keeps that list), so only a new one means a window may be lost: repair
+# before moving. Otherwise move now and check afterwards.
+if [ "$2" != "--dry" ]; then
+  broken=$(jq -r '.[] | select(."has-ax-reference" == false) | .id' <<<"$windows")
+  if [ -z "$windows" ] || { [ -n "$broken" ] && grep -qvxFf /tmp/skhd-heal-hidden.$UID <<<"$broken" 2>/dev/null; } ||
+     { [ -n "$broken" ] && [ ! -s /tmp/skhd-heal-hidden.$UID ]; }; then
+    "$here/heal.sh"
+    windows=$(yabai -m query --windows)
+  else
+    trap '"$here/heal.sh" >/dev/null 2>&1 &' EXIT
+  fi
+fi
+[ -n "$windows" ] || exit 1
 
 target=$(jq -r --arg dir "$dir" --arg from "${FROM:-}" '
   def abs: if . < 0 then -. else . end;
@@ -19,10 +33,12 @@ target=$(jq -r --arg dir "$dir" --arg from "${FROM:-}" '
       and .frame.y + .frame.h >= $o.frame.y + $o.frame.h;
 
   # yabai lists windows front to back, so a lower z means "on top".
-  [ to_entries[] | .value + {z: .key} ]
+  [ to_entries[] | .value + {z: .key} ] as $raw
+  | $raw
   | map(select(."is-visible" and (."is-minimized" | not) and (."is-hidden" | not)
                and .subrole == "AXStandardWindow")) as $all
-  | ($all | map(select(if $from != "" then (.id | tostring) == $from
+  # you may be in a dialog, so look for the focused window among all of them
+  | ($raw | map(select(if $from != "" then (.id | tostring) == $from
                        else ."has-focus" end)) | first) as $cur
   | if $cur == null then empty else
       ($cur | center) as $c
@@ -47,12 +63,17 @@ target=$(jq -r --arg dir "$dir" --arg from "${FROM:-}" '
       | "\(.id) \(.app)"
     end' <<<"$windows")
 
+# Nothing has focus (an app just quit, or after a wake): take the top window here.
+if [ -z "$target" ] && ! jq -e 'any(.[]; ."has-focus")' <<<"$windows" >/dev/null; then
+  target=$(yabai -m query --windows --space | jq -r 'map(select(."is-visible" and .subrole == "AXStandardWindow" and .layer == "normal")) | first | .id // empty')
+fi
+
 if [ "$2" = "--dry" ]; then echo "${target:-display $dir}"; exit 0; fi
 if [ -n "$target" ]; then
   yabai -m window --focus "${target%% *}"
 else
   # No window that way: go to the screen on that side (by real position).
-  to=$("$(cd "$(dirname "$0")" && pwd)/display_toward.sh" "$dir")
+  to=$("$here/display_toward.sh" "$dir")
   [ -n "$to" ] && yabai -m display --focus "$to" 2>/dev/null
 fi
 exit 0

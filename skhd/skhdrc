@@ -11,23 +11,23 @@ alt - j   : ~/.config/skhd/focus.sh south
 alt - k   : ~/.config/skhd/focus.sh north
 alt - l   : ~/.config/skhd/focus.sh east
 alt - tab : yabai -m window --focus recent        # back to the last window
-alt - 1   : yabai -m display --focus 1
-alt - 2   : yabai -m display --focus 2
-alt - 3   : yabai -m display --focus 3
+alt - 1   : ~/.config/skhd/run.sh screen 1
+alt - 2   : ~/.config/skhd/run.sh screen 2
+alt - 3   : ~/.config/skhd/run.sh screen 3
 
 # ---- Arrange tiles ----
 
 # Move the divider. Tries the far edge, then the near edge, so the divider
 # moves the same way whichever side of it you are on.
-shift + ctrl + alt - h : ~/.config/skhd/unfs.sh; yabai -m window --resize right:-60:0  2>/dev/null || yabai -m window --resize left:-60:0  2>/dev/null
-shift + ctrl + alt - l : ~/.config/skhd/unfs.sh; yabai -m window --resize right:60:0   2>/dev/null || yabai -m window --resize left:60:0   2>/dev/null
-shift + ctrl + alt - k : ~/.config/skhd/unfs.sh; yabai -m window --resize bottom:0:-60 2>/dev/null || yabai -m window --resize top:0:-60  2>/dev/null
-shift + ctrl + alt - j : ~/.config/skhd/unfs.sh; yabai -m window --resize bottom:0:60  2>/dev/null || yabai -m window --resize top:0:60   2>/dev/null
+shift + ctrl + alt - h : ~/.config/skhd/run.sh narrower
+shift + ctrl + alt - l : ~/.config/skhd/run.sh wider
+shift + ctrl + alt - k : ~/.config/skhd/run.sh shorter
+shift + ctrl + alt - j : ~/.config/skhd/run.sh taller
 
-alt - f : [ "$(yabai -m query --windows --window | jq -r '."is-native-fullscreen"')" = true ] && ~/.config/skhd/unfs.sh || yabai -m window --toggle zoom-fullscreen   # fill the screen / go back (also leaves green-button fullscreen)
-alt - b : ~/.config/skhd/unfs.sh; yabai -m space --balance                   # make all splits equal
-alt - r : ~/.config/skhd/unfs.sh; yabai -m space --rotate 90                 # side by side <-> stacked
-alt - t : ~/.config/skhd/unfs.sh; yabai -m space --layout "$([ "$(yabai -m query --spaces --space | jq -r .type)" = bsp ] && echo float || echo bsp)"   # this screen: tiled <-> free
+alt - f : ~/.config/skhd/run.sh fill       # fill the screen / go back (also leaves green-button fullscreen)
+alt - b : ~/.config/skhd/run.sh balance    # make all splits equal
+alt - r : ~/.config/skhd/run.sh rotate     # side by side <-> stacked
+alt - t : ~/.config/skhd/run.sh layout     # this screen: tiled <-> free
 
 # ---- Rectangle keys ----
 # Halves: h j k l (arrows also work)

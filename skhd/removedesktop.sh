@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# one window command at a time: fast key presses queue up instead of racing
-[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Remove the focused desktop (Space). Its windows move to another desktop on
 # the same display, as when you click the x in Mission Control. Refuses to
 # remove the last normal desktop of a display, and full-screen app spaces.
@@ -10,9 +8,10 @@
 # Usage: removedesktop.sh          remove the focused desktop
 #        removedesktop.sh --dry    only print which desktop would go
 # Needs: Accessibility for whatever runs it (skhd).
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
+window_lock "$@"
 set -o pipefail
-drag="$(cd "$(dirname "$0")" && pwd)/bin/spacedrag"
+drag="$here/bin/spacedrag"
 
 cur=$(yabai -m query --spaces --space 2>/dev/null) || exit 0
 [ "$(jq -r '."is-native-fullscreen"' <<<"$cur")" = "true" ] && exit 0

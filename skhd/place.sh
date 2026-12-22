@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# one window command at a time: fast key presses queue up instead of racing
-[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Rectangle-style window placement on top of yabai.
 # Usage: place.sh <position> [--dry]
 #   positions: left right top bottom max center restore
@@ -16,7 +14,8 @@
 #   others   lift only this window out of the tiles and place it like Rectangle.
 #   restore  un-zoom, or put a lifted window back into the tiles.
 # Free screen, or picture-in-picture / always-on-top windows: Rectangle grid.
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
+window_lock "$@"
 set -o pipefail
 
 pos="$1"
@@ -46,7 +45,6 @@ case "$pos" in
 esac
 
 # Native fullscreen (green button) windows first come back to a normal desktop.
-here="$(cd "$(dirname "$0")" && pwd)"
 "$here/unfs.sh" $dry
 
 # Read the focused window once. No focused window: nothing to do.

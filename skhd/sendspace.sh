@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# one window command at a time: fast key presses queue up instead of racing
-[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Send the focused window to another desktop (Space) on the same display.
 # yabai cannot do this without its scripting addition (SIP stays on), so we do
 # what a person would, with bin/spacedrag doing the mouse and keys:
@@ -19,9 +17,9 @@
 # Needs: "Switch to Desktop 1-9" shortcuts on (ctrl+1..9) and Accessibility for
 # whatever runs it (skhd).
 # Native full-screen windows leave fullscreen first. The cursor is put back after.
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
+window_lock "$@"
 set -o pipefail
-here="$(cd "$(dirname "$0")" && pwd)"
 drag="$here/bin/spacedrag"
 
 to="$1"; stay=false; dry=false
@@ -99,7 +97,13 @@ moved() {   # wait up to 1 s for yabai to see the window on the target desktop
 mc() { "$drag" --mc "$dx0" "$dy0" "$title" "Desktop $target_num" 2>/dev/null; }
 
 send_mc() {
-  local wx wy tx ty hold
+  local wx wy tx ty ox oy hold same
+  # Mission Control only knows titles, so two windows with the same one can't be told apart
+  same=$(yabai -m query --windows --space "$space" | jq --arg t "$title" '[.[] | select(."is-visible" and .title == $t)] | length')
+  if [ -z "$title" ] || [ "$same" != 1 ]; then
+    osascript -e 'display notification "Two windows here have the same title" with title "Window not moved"'
+    return 1
+  fi
   read -r dx0 dy0 < <(yabai -m query --displays --display "$display" \
       | jq -r '"\(.frame.x | floor) \(.frame.y | floor)"')
   hold=$(( dy0 + 4 ))                    # just inside the display's top edge
@@ -117,6 +121,7 @@ send_mc() {
   read -r wx wy tx ty < <(mc)
   # Pick the thumbnail up and hold it at the top edge so the Spaces Bar opens
   # (collapsed, its buttons sit above the screen), then drop it on the desktop.
+  trap '"$drag" --up "$wx" "$wy"' EXIT     # never leave the mouse button held down
   "$drag" --down "$wx" "$wy"; sleep 0.1
   "$drag" --glide "$wx" "$wy" "$wx" "$hold" 0.25
   for i in $(seq 1 15); do
@@ -127,14 +132,16 @@ send_mc() {
     ty=""
   done
   if [ -z "$ty" ]; then
-    "$drag" --glide "$wx" "$hold" "$wx" "$wy" 0.2; "$drag" --up "$wx" "$wy"
+    "$drag" --glide "$wx" "$hold" "$wx" "$wy" 0.2; "$drag" --up "$wx" "$wy"; trap - EXIT
     "$drag" --esc
     echo "sendspace: Desktop $target_num not found in Mission Control" >&2; return 1
   fi
   sleep 0.15                             # the bar finishes growing
+  ox=$tx; oy=$ty
   read -r _ _ tx ty < <(mc)
+  if [ -z "$ty" ] || [ "$ty" = "-" ]; then tx=$ox; ty=$oy; fi
   "$drag" --glide "$wx" "$hold" "$tx" "$ty" 0.2; sleep 0.15
-  "$drag" --up "$tx" "$ty"; sleep 0.3
+  "$drag" --up "$tx" "$ty"; trap - EXIT; sleep 0.3
   "$drag" --esc; sleep 0.4                                # close Mission Control
   $stay || { "$drag" --key "$target_num"; sleep 0.4; }   # follow the window
   return 0

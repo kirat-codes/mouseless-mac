@@ -14,9 +14,24 @@ cd mouseless-mac
 ./install.sh
 ```
 
-It brew-installs yabai, skhd, borders, jq and Neru, symlinks the configs into `~/.config` (your old ones get renamed to `.bak`), builds two tiny Swift helpers and starts everything.
+You need macOS 14 or newer, [Homebrew](https://brew.sh) and the Xcode command line tools (`xcode-select --install`).
 
-Then the part macOS won't let a script do: turn on yabai, skhd and Neru under System Settings > Privacy & Security > Accessibility, and skhd under Screen & System Audio Recording if you want the screenshot keys.
+The script brew-installs whatever you're missing out of yabai, skhd, borders, jq and Neru, builds the Swift helpers, symlinks the configs into `~/.config` (your old ones get renamed to `.bak`) and starts everything.
+
+Then the part macOS won't let a script do, all in System Settings:
+
+- Privacy & Security > Accessibility: turn on yabai, skhd and Neru.
+- Privacy & Security > Screen & System Audio Recording: turn on skhd for the screenshot keys and Neru for pixel mode.
+- Keyboard > Keyboard Shortcuts > Mission Control: turn on "Switch to Desktop 1", 2, 3 and so on. The keys that send windows to another desktop press these.
+- Desktop & Dock > Mission Control: "Displays have separate Spaces" on, "Automatically rearrange Spaces based on most recent use" off.
+
+Restart the three so they pick it up:
+
+```bash
+yabai --restart-service; skhd --restart-service; neru services restart
+```
+
+The configs are symlinks, so keep the cloned folder where it is and edit the files there. To update, `git pull` and run `./install.sh` again.
 
 SIP stays on. yabai's scripting addition isn't needed.
 
@@ -78,7 +93,11 @@ Browser harnesses (Playwright, Claude in Chrome, the built-in browser panes) alr
 - buttons inside a native app → `neru query hints`
 - "does this look right?" → one screenshot, cropped if possible
 
-There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/mac-keyboard-control/SKILL.md). Drop the folder into `~/.claude/skills/`.
+There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/mac-keyboard-control/SKILL.md). To install it:
+
+```bash
+mkdir -p ~/.claude/skills && cp -R agent-skill/mac-keyboard-control ~/.claude/skills/
+```
 
 ## What's in here
 
@@ -86,7 +105,7 @@ There's a ready-made Claude Code skill for this in [`agent-skill/`](agent-skill/
 yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
 skhd/*.sh            the logic: focus.sh, place.sh, move.sh, sendspace.sh, unfs.sh, shot.sh ...
-skhd/bin-src/        small Swift helpers (pointer, spacedrag, unfullscreen), built by install.sh
+skhd/bin-src/        small Swift helpers, built into ~/.config/skhd/bin by install.sh
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
 agent-skill/         Claude Code skill for driving all of this cheaply
@@ -102,15 +121,17 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - Finder list view gets a label on every cell, which is a lot. I use icon or column view, or just type the start of a file name.
 - Without SIP off, yabai can't move windows between desktops. `sendspace.sh` fakes it by dragging, which works but takes 2-6 s. Good enough for me.
 - After `brew upgrade` you sometimes have to re-tick Accessibility for Neru.
-- yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `unfs.sh` takes it out of fullscreen and puts it back in the layout, and every tiling/screen/desktop key runs it first. Costs ~2 s of macOS animation, nothing I can do about that.
-- Mashing keys fast used to start a few scripts at once and they'd fight over the same window. Now they all take one lock (`lockf`) and just queue up in order.
+- yabai forgets a window after you green-button fullscreen it and come back. It just sits there unmanaged on top of the tiles. `unfs.sh` takes it out of fullscreen and puts it back in the layout, and the keys that arrange, move or send a window run it first. Costs ~2 s of macOS animation, nothing I can do about that.
+- Mashing keys fast used to start a few scripts at once and they'd fight over the same window. Now the scripts that move windows all take one lock (`lockf`) and just queue up in order.
+- yabai can lose an app that just restarted (or updated itself). The window is right there, but yabai has no handle on it, so `⌥HJKL` skips it like it doesn't exist. Only restarting yabai fixes that, so `heal.sh` spots it and does the restart for you, on app launch, on wake and when you press a focus key. Same script rescues a frozen yabai.
+- The frozen check has to run before the lock. I had it after, so when yabai hung every key just waited 15 s and gave up.
+- Unplug a screen and yabai renumbers the rest. `⌥3` now goes to the last screen you have instead of doing nothing.
 - Playwright's Chrome for Testing windows resize themselves and wreck the tiles, so yabai floats them.
 - `⌥⇧N` points at the top right of the laptop screen because that's where my notification banners show. Change the coordinates in `neru/config.toml` if yours land somewhere else.
-
-- don't use yabai's `--toggle native-fullscreen`. it froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `unfullscreen.swift` flips AXFullScreen itself in its own process with a 3 s timeout, and the scripts restart yabai if it stops answering.
+- Don't use yabai's `--toggle native-fullscreen`. It froze yabai for me mid animation, which left a frozen picture of the window on screen and every key queued behind it. `unfullscreen.swift` flips AXFullScreen itself in its own process with a 3 s timeout, and the scripts restart yabai if it stops answering.
 
 ## Credits
 
-[yabai](https://github.com/koekeishiya/yabai) and [skhd](https://github.com/koekeishiya/skhd) by koekeishiya, [Neru](https://github.com/y3owk1n/neru) by y3owk1n, [JankyBorders](https://github.com/FelixKratz/JankyBorders) by FelixKratz. I just glued them together.
+[yabai](https://github.com/asmvik/yabai) and [skhd](https://github.com/asmvik/skhd) by asmvik, [Neru](https://github.com/y3owk1n/neru) by y3owk1n, [JankyBorders](https://github.com/FelixKratz/JankyBorders) by FelixKratz. I just glued them together.
 
 MIT.

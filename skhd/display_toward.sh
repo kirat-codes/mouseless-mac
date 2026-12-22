@@ -3,7 +3,7 @@
 # display, judged by where the screens' centres are (works for any arrangement,
 # e.g. a monitor above-left of the laptop and an iPad beside it).
 # Usage: display_toward.sh west|east|north|south   (prints nothing if none)
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
 
 dir="$1"
 cur=$(yabai -m query --displays --display 2>/dev/null | jq -r '.index') || exit 1

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# one window command at a time: fast key presses queue up instead of racing
-[ -z "$SKHD_WINLOCK" ] && SKHD_WINLOCK=1 exec /usr/bin/lockf -k -t 15 /tmp/skhd-window.lock "$0" "$@"
 # Move the focused window to another display.
 # Usage: move.sh <where> [--stay] [--dry]
 #   where:  west|east|north|south  the screen on that side (by real position)
@@ -9,9 +7,9 @@
 #   --stay  keep focus on the screen you are on (default: focus follows the window)
 # Tiled windows join the tiles there; floating windows land centred, same size.
 # Native fullscreen windows leave fullscreen first (unfs.sh).
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:$PATH
+. "$(dirname "$0")/lib.sh"
+window_lock "$@"
 set -o pipefail
-here="$(cd "$(dirname "$0")" && pwd)"
 
 to="$1"; stay=false; dry=false
 for a in "$@"; do
@@ -30,10 +28,17 @@ case "$to" in
   next) to=$(( from % count + 1 )) ;;
   prev) to=$(( (from + count - 2) % count + 1 )) ;;
   west|east|north|south) to=$("$here/display_toward.sh" "$to") ;;
+  [0-9]) [ "$to" -gt "$count" ] && to=$count ;;   # a screen was unplugged
 esac
 [ -n "$to" ] && [ "$to" != "$from" ] && [ "$to" -le "$count" ] 2>/dev/null || exit 0
 
 if $dry; then echo "window $id: display $from -> $to (stay=$stay)"; exit 0; fi
+
+# Nothing can join a green-button fullscreen app, so say so instead of failing silently.
+if yabai -m query --spaces --display "$to" | jq -e 'any(.[]; ."is-visible" and ."is-native-fullscreen")' >/dev/null; then
+  osascript -e 'display notification "That screen is showing a fullscreen app" with title "Window not moved"'
+  exit 0
+fi
 
 # A filled (zoomed) window un-fills first, so it tiles normally over there.
 [ "$(jq -r '."has-fullscreen-zoom"' <<<"$win")" = "true" ] && yabai -m window "$id" --toggle zoom-fullscreen

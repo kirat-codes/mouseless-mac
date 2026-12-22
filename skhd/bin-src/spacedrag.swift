@@ -114,7 +114,8 @@ if args.count >= 6 && args[1] == "--mc", let bx = Double(args[2]), let by = Doub
     for wg in kids(sb.group) where label(wg) != "Spaces Bar" {   // the window thumbnails
         for b in kids(wg) {
             let n = (ax(b, kAXTitleAttribute) as? String) ?? ""
-            if !n.isEmpty && (title.hasPrefix(n) || n.hasPrefix(title)) && n.count > bestLen { best = b; bestLen = n.count }
+            let score = n == title ? Int.max : n.count   // an exact title always wins
+            if !n.isEmpty && !title.isEmpty && (title.hasPrefix(n) || n.hasPrefix(title)) && score > bestLen { best = b; bestLen = score }
         }
     }
     let d = kids(sb.list).first(where: { (ax($0, kAXTitleAttribute) as? String) == desk })

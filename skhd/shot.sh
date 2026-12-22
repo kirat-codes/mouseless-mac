@@ -5,7 +5,7 @@
 #   display = the whole screen that has focus
 #   clip    = copy to clipboard (default), ready to paste with cmd+v
 #   file    = save to the macOS screenshot folder
-export PATH=/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:$PATH
+. "$(dirname "$0")/lib.sh"
 set -o pipefail
 
 what="${1:-window}"

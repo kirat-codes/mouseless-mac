@@ -40,14 +40,22 @@ yabai -m rule --add app="^Brave Browser$" title="^Meet - [a-z]{3}-[a-z]{4}-[a-z]
 yabai -m rule --apply
 
 # ---- Never lose focus ----
-# When a window closes, minimises, hides or its app quits, focus the window
-# under the mouse, else the last one, else the first one on this screen.
-refocus='yabai -m query --windows --window >/dev/null 2>&1 || yabai -m window --focus mouse 2>/dev/null || yabai -m window --focus recent 2>/dev/null || yabai -m window --focus first 2>/dev/null'
+# When a window closes, minimises, hides or its app quits, focus the top window on
+# the same desktop. An empty desktop stays empty, so you are never bounced away.
+refocus="$HOME/.config/skhd/refocus.sh"
 yabai -m signal --add event=window_destroyed       label=refocus_destroyed  action="$refocus"
 yabai -m signal --add event=window_minimized       label=refocus_minimized  action="$refocus"
 yabai -m signal --add event=application_terminated label=refocus_terminated action="$refocus"
 yabai -m signal --add event=application_hidden     label=refocus_hidden     action="$refocus"
 yabai -m signal --add event=space_changed          label=refocus_space      action="$refocus"
 yabai -m signal --add event=display_changed        label=refocus_display    action="$refocus"
+
+# ---- Never lose a window ----
+# yabai can miss an app that restarts. Check a few seconds after a launch, a wake
+# or a screen change. Detached, because a repair restarts yabai itself.
+heal='perl -MPOSIX -e "fork and exit; setsid; sleep 4; exec @ARGV" "$HOME/.config/skhd/heal.sh" >/dev/null 2>&1'
+yabai -m signal --add event=application_launched label=heal_launched action="$heal"
+yabai -m signal --add event=system_woke          label=heal_woke     action="$heal"
+yabai -m signal --add event=display_added        label=heal_display  action="$heal"
 
 # Focus border: JankyBorders runs as its own service (~/.config/borders/bordersrc).
