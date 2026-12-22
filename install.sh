@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# installs the tools, builds the swift program, links the configs into ~/.config, starts everything.
+# installs the tools, builds the two swift programs, links the configs into ~/.config, starts everything.
 # existing configs get moved to *.bak first, nothing is deleted. safe to run again.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -17,7 +17,9 @@ need borders FelixKratz/formulae/borders
 need neru    --cask y3owk1n/tap/neru
 
 mkdir -p ~/.config/skhd
-swiftc -O "$here/skhd/wm.swift" -o ~/.config/skhd/wm.new && mv ~/.config/skhd/wm.new ~/.config/skhd/wm
+for p in wm panes; do
+  swiftc -O "$here/skhd/$p.swift" -o ~/.config/skhd/$p.new && mv ~/.config/skhd/$p.new ~/.config/skhd/$p
+done
 
 link() { # link <repo path> <target>
   local bak="$2.bak"

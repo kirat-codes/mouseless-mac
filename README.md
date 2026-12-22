@@ -32,7 +32,7 @@ yabai --restart-service; skhd --restart-service; neru services restart
 
 The configs are symlinks, so keep the cloned folder where it is and edit the files there. To update, `git pull` and run `./install.sh` again.
 
-Edited `skhd/wm.swift`? Run `./install.sh` again to rebuild it.
+Edited `skhd/wm.swift` or `skhd/panes.swift`? Run `./install.sh` again to rebuild.
 
 SIP stays on. yabai's scripting addition isn't needed.
 
@@ -53,7 +53,7 @@ A few I use all day:
 - `⌃⌥h/l` swap with the neighbour (tiled) or snap to a half (floating).
 - `⌃⌥⌘k` send the window to the screen above, focus follows.
 - `⌥⇧Space` labels on every button, link, file and chat row. Type the letters to click. Finish a label with `⌘` held for cmd-click, `⌥` for right-click. Press `⌥⇧Space` again for pixel mode, which finds stuff apps hide (Notion's checkboxes, for example).
-- `⌥⇧J` scroll mode. Hold `j`/`k` for a smooth scroll, `Tab` to pick which pane.
+- `⌥⇧J` scroll mode. Hold `j`/`k` for a smooth scroll, `Tab` goes to the next pane, `1`-`9` jumps to one. Every pane that scrolls gets a number.
 - `⌥S` screenshot of the focused window straight to the clipboard.
 
 Full list in [CHEATSHEET.md](CHEATSHEET.md).
@@ -106,6 +106,7 @@ mkdir -p ~/.claude/skills && cp -R agent-skill/mac-keyboard-control ~/.claude/sk
 yabai/yabairc        tiling, float rules, keeps focus sane when windows close
 skhd/skhdrc          every hotkey
 skhd/wm.swift        what the hotkeys do, all of it
+skhd/panes.swift     finds the scrollable panes for scroll mode
 neru/config.toml     labels, smooth scroll, per-app fixes (WhatsApp, Finder)
 borders/bordersrc    the focus border
 agent-skill/         Claude Code skill for driving all of this cheaply
@@ -116,6 +117,7 @@ agent-skill/         Claude Code skill for driving all of this cheaply
 - yabai's own `--focus east` only sees tiled windows. `wm focus` does it by geometry so floating windows and picture-in-picture don't break it.
 - yabai's `--display west` guessed wrong for my layout. `wm` picks the screen by where it physically sits.
 - Neru only labels the screen the pointer is on, so every Neru hotkey moves the pointer to the focused window first.
+- Neru scrolls whatever is under the pointer and has no idea what a pane is, so `panes.swift` finds them. Native apps have real scroll areas, web apps only give it away in their css classes (or by having children sticking out the bottom), and WhatsApp only through its "scroll by page" actions.
 - WhatsApp (Catalyst) reports its tabs and chat rows as plain text, and Finder's icon view files are images. Both need `additional_clickable_roles`, see the config.
 - Notion pages are one giant text area as far as accessibility goes, so normal hints stop at the edge. That's what the second `⌥⇧Space` press is for.
 - Finder list view gets a label on every cell, which is a lot. I use icon or column view, or just type the start of a file name.

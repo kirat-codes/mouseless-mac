@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
       - name: shell syntax
@@ -16,5 +16,7 @@ jobs:
             echo "$f"
             bash -n "$f"
           done
-      - name: build wm
-        run: swiftc -O skhd/wm.swift -o "$RUNNER_TEMP/wm"
+      - name: build
+        run: |
+          swiftc -O skhd/wm.swift -o "$RUNNER_TEMP/wm"
+          swiftc -O skhd/panes.swift -o "$RUNNER_TEMP/panes"

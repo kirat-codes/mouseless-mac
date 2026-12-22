@@ -82,7 +82,10 @@ Apps no longer receive `⌃1`–`⌃9` (macOS uses them for desktops).
 | Label + hold `⌘` | Cmd-click it (e.g. open a link in a new tab) |
 | Label + hold `⌥` | Right-click it (context menu) |
 | Label on a file, then `⌘O` | Open it (Finder). In list view, just type the file's first letters instead |
-| `⌥⇧J` | Scroll mode: hold `j` `k` to glide down/up (smooth, Homerow speed), `⇧J` `⇧K` faster, `d` `u` half page, `gg` `G` top/bottom, `h` `l` sideways, `Tab` pick which pane to scroll (type any label in it, e.g. a WhatsApp chat row), `Esc` to leave (also stops a scroll that keeps going) |
+| `⌥⇧J` | Scroll mode: hold `j` `k` to glide down/up (smooth, Homerow speed), `⇧J` `⇧K` faster, `d` `u` half page, `gg` `G` top/bottom, `h` `l` sideways, `Esc` to leave (also stops a scroll that keeps going) |
+| `Tab` / `⇧Tab` in scroll mode | Next / previous pane. Each pane that scrolls shows a number, the active one is orange |
+| `1`-`9` in scroll mode | Jump straight to that pane |
+| `f` in scroll mode | Pick a spot by label, if a pane has no number |
 | `⌥⇧;` | Grid: point anywhere, even where no labels appear |
 | `⌥⇧N` | Labels on notification banners, like a WhatsApp call's Accept / Decline (they show on the laptop screen) |
 | `Esc` | Leave any Neru mode |
@@ -95,5 +98,6 @@ After `brew upgrade`, macOS may ask you to allow Neru under Accessibility again.
 - `~/.config/skhd/skhdrc`: every key above
 - `~/.config/skhd/wm.swift`: the logic behind every key, one program. After editing it: `cd ~/.config/skhd && swiftc -O wm.swift -o wm`
 - `/tmp/wm.log`: when it had to restart a stuck yabai
+- `skhd/panes.swift` in the repo: finds the panes for scroll mode. `./install.sh` rebuilds both programs
 - `~/.config/neru/config.toml`: in-app labels and scroll
 - `~/.config/borders/bordersrc`: the focus border
